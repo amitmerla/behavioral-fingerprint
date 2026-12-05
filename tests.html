@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Behavioral ID Test Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07090f; --panel: rgba(18, 24, 40, 0.86); --panel-solid: #121828;
+  --panel-border: rgba(140, 160, 220, 0.14); --panel-border-strong: rgba(140, 160, 220, 0.28);
+  --text: #eef1f8; --text-2: #aab3c8; --text-3: #6d7790;
+  --good: #22c08a; --warn: #f0b429; --bad: #ef5b5b; --info: #8b7cf6;
+  --accent-a: #6a8cff; --accent-b: #b06cff; --accent-c: #22d3ee;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(1200px 600px at 10% -10%, rgba(106,140,255,.16), transparent 60%), radial-gradient(900px 500px at 100% 0%, rgba(176,108,255,.13), transparent 60%);
+  background-attachment: fixed; color: var(--text); font: 14px/1.45 var(--sans); -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent-c); }
+.wrap { max-width: 1480px; margin: 0 auto; padding: 20px 16px 60px; }
+button { font: 600 12.5px var(--sans); color: var(--text); cursor: pointer; padding: 8px 13px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--panel-border-strong); }
+button:hover { background: rgba(255,255,255,.1); }
+button.primary { background: linear-gradient(135deg, #5b7cfa, #9a5cf5); border-color: transparent; box-shadow: 0 4px 18px rgba(106,140,255,.35); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--panel); border: 1px solid var(--panel-border); border-radius: 16px; padding: 18px; box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+
+/* header */
+header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: conic-gradient(from 210deg, var(--accent-a), var(--accent-b), var(--accent-c), var(--accent-a)); box-shadow: 0 0 24px rgba(106,140,255,.45); }
+.brand h1 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.brand p { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
+.brand a { font-size: 12.5px; }
+.hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* summary */
+.summary { display: grid; grid-template-columns: 170px repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; align-items: stretch; }
+@media (max-width: 1000px) { .summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ringbox svg { width: 110px; height: 110px; } }
+@media (max-width: 560px) { .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ringbox { display: grid; place-items: center; position: relative; }
+.ringbox svg { width: 130px; height: 130px; transform: rotate(-90deg); }
+.ringbox .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.ringbox .c b { font-size: 26px; font-weight: 800; display: block; }
+.ringbox .c span { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.stat { position: relative; padding-left: 20px; }
+.stat::before { content: ""; position: absolute; left: 0; top: 18px; width: 4px; height: 34px; border-radius: 0 4px 4px 0; background: var(--sc); }
+.stat .v { font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-3); font-weight: 700; }
+.stat .d { font-size: 12px; color: var(--text-2); }
+
+/* filters */
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.fchip { border-radius: 999px; padding: 6px 12px; font-size: 12px; }
+.fchip.on { background: rgba(106,140,255,.22); border-color: rgba(106,140,255,.6); color: #fff; }
+.filters .sep { width: 1px; height: 22px; background: var(--panel-border-strong); margin: 0 4px; }
+
+/* main layout */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 520px); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .main { grid-template-columns: 1fr; } }
+.cat { margin-bottom: 18px; }
+.cat h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-2); margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+.cat h2 .cnt { font-family: var(--mono); color: var(--text-3); font-weight: 600; letter-spacing: 0; }
+.tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.test {
+  position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 12px; border-radius: 14px;
+  background: rgba(255,255,255,.025); border: 1px solid var(--panel-border); border-left: 4px solid var(--tc, #475069);
+}
+.test.pass { --tc: var(--good); } .test.fail { --tc: var(--bad); } .test.running { --tc: var(--accent-a); } .test.active { --tc: var(--accent-b); box-shadow: 0 0 0 1px rgba(176,108,255,.5), 0 0 30px rgba(176,108,255,.18); } .test.skip { --tc: var(--warn); }
+.t-head { display: flex; align-items: flex-start; gap: 8px; }
+.t-name { font-weight: 700; font-size: 14px; flex: 1; }
+.t-short { color: var(--text-2); font-size: 12.5px; }
+.t-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--panel-border); color: var(--text-2); background: rgba(255,255,255,.03); white-space: nowrap; }
+.chip.auto { color: #9fd0ff; border-color: rgba(57,135,229,.4); background: rgba(57,135,229,.1); }
+.chip.human { color: #d9c2ff; border-color: rgba(176,108,255,.4); background: rgba(176,108,255,.1); }
+.chip.good { color: #7ee8bf; border-color: rgba(34,192,138,.4); background: rgba(34,192,138,.1); }
+.chip.bad { color: #ff9a9a; border-color: rgba(239,91,91,.4); background: rgba(239,91,91,.1); }
+.chip.warn { color: #ffd66e; border-color: rgba(240,180,41,.4); background: rgba(240,180,41,.1); }
+.chip.run { color: #b9c8ff; border-color: rgba(106,140,255,.5); background: rgba(106,140,255,.12); }
+.t-actions { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+.t-actions .dur { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+.t-res { font-size: 12px; border-top: 1px dashed var(--panel-border); padding-top: 8px; display: none; }
+.t-res.show { display: block; }
+.t-res .ln { display: flex; gap: 6px; padding: 1px 0; color: var(--text-2); }
+.t-res .ln .m { flex: none; width: 14px; }
+.t-res .ln.ok .m { color: var(--good); } .t-res .ln.no .m { color: var(--bad); } .t-res .ln.inf .m { color: var(--text-3); }
+.spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2); border-top-color: var(--accent-c); animation: spin .8s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* bench */
+.bench { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.bench h3 { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+.guide { border-radius: 16px; padding: 16px 18px; border: 1px solid transparent;
+  background: linear-gradient(rgb(16, 21, 37), rgb(12, 16, 29)) padding-box, linear-gradient(135deg, #6a8cff, #b06cff 45%, #22d3ee) border-box; }
+.guide .g-title { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
+.guide ol { margin: 6px 0 10px; padding-left: 20px; color: var(--text-2); }
+.guide ol li { margin: 4px 0; }
+.guide kbd { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.08); border: 1px solid var(--panel-border-strong); color: var(--text); }
+.checks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
+.check { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.03); border: 1px solid var(--panel-border); font-size: 13px; }
+.check .ic { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: rgba(255,255,255,.06); }
+.check.ok { border-color: rgba(34,192,138,.4); } .check.ok .ic { background: var(--good); color: #062; }
+.check .val { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
+.diag { border-radius: 12px; padding: 12px 14px; background: rgba(240,180,41,.08); border: 1px solid rgba(240,180,41,.35); margin-bottom: 10px; }
+.diag.ok { background: rgba(34,192,138,.08); border-color: rgba(34,192,138,.4); }
+.diag h4 { margin: 0 0 6px; font-size: 14px; }
+.diag .item { margin: 8px 0 0; font-size: 13px; }
+.diag .item b { color: var(--text); }
+.diag .fix { color: var(--text-2); margin-top: 2px; padding-left: 14px; position: relative; }
+.diag .fix::before { content: "→"; position: absolute; left: 0; color: var(--accent-c); }
+.g-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.frame-wrap { border-radius: 16px; overflow: hidden; border: 1px solid var(--panel-border-strong); background: #07090f; position: relative; }
+.frame-wrap .lbl { position: absolute; top: 8px; right: 10px; z-index: 2; }
+#bench { display: block; width: 100%; height: 640px; border: 0; }
+.empty { color: var(--text-3); font-size: 13px; text-align: center; padding: 18px 0; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; margin: 0 0 14px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--panel-border); width: max-content; max-width: 100%; flex-wrap: wrap; }
+.tab { border: 0; background: transparent; border-radius: 10px; padding: 9px 16px; font-size: 13.5px; font-weight: 700; color: var(--text-2); }
+.tab.on { color: #fff; background: linear-gradient(135deg, rgba(91,124,250,.9), rgba(154,92,245,.9)); box-shadow: 0 4px 16px rgba(106,140,255,.3); }
+.tab-note { font-size: 11px; font-weight: 600; opacity: .75; margin-left: 4px; }
+
+/* calibration */
+.cal-card { margin-bottom: 14px; }
+.cal-h { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.cal-h h2 { margin: 0; font-size: 17px; }
+.cal-h p { margin: 3px 0 0; color: var(--text-2); font-size: 13px; }
+.step-n { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; color: #fff; background: linear-gradient(135deg, #5b7cfa, #9a5cf5); box-shadow: 0 4px 14px rgba(106,140,255,.35); }
+.cal-form { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-bottom: 10px; }
+@media (max-width: 600px) { .cal-form { grid-template-columns: 1fr; } }
+.cal-form label { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+.cal-form input { font: 14px var(--sans); color: var(--text); background: rgba(5,8,16,.65); border: 1px solid var(--panel-border-strong); border-radius: 10px; padding: 9px 12px; outline: none; text-transform: none; letter-spacing: 0; }
+.cal-form input:focus { border-color: var(--accent-a); }
+.cal-opts { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); margin-bottom: 12px; }
+.cal-opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.cal-tip { font-size: 12.5px; color: var(--text-3); margin: 10px 0 0; }
+.cal-tip b { color: var(--text-2); }
+.meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 700px) { .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.meter { padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--panel-border); }
+.meter .mk { font-size: 10.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+.meter .mv { font-size: 22px; font-weight: 800; margin: 2px 0 6px; } .meter .mv small { font-size: 12px; color: var(--text-3); font-weight: 600; }
+.meter .mb { height: 5px; border-radius: 99px; background: rgba(255,255,255,.07); overflow: hidden; } .meter .mb i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-a), var(--accent-c)); }
+.meter.done .mb i { background: linear-gradient(90deg, #19a874, #3ddca6); }
+.tbl-wrap { overflow-x: auto; }
+.ctbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.ctbl th { text-align: left; color: var(--text-3); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; padding: 7px 8px; border-bottom: 1px solid var(--panel-border-strong); }
+.ctbl td { padding: 7px 8px; border-bottom: 1px solid var(--panel-border); }
+.ctbl td.num { font-family: var(--mono); text-align: right; }
+.ctbl .x { padding: 2px 8px; font-size: 11px; }
+button.danger { color: #ff9a9a; }
+.verdict-box { margin-top: 14px; padding: 16px 18px; border-radius: 16px; border: 1px solid transparent;
+  background: linear-gradient(rgb(16, 21, 37), rgb(12, 16, 29)) padding-box, linear-gradient(135deg, #6a8cff, #b06cff 45%, #22d3ee) border-box; }
+.verdict-box .vb-big { font-size: 22px; font-weight: 800; margin: 2px 0 4px; }
+.verdict-box .vb-sub { color: var(--text-2); font-size: 13px; }
+.warnbox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(240,180,41,.08); border: 1px solid rgba(240,180,41,.35); font-size: 12.5px; color: var(--text-2); }
+.mtbl { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+.mtbl th { text-align: right; font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; padding: 8px; border-bottom: 1px solid var(--panel-border-strong); }
+.mtbl th:first-child, .mtbl td:first-child { text-align: left; }
+.mtbl td { padding: 9px 8px; border-bottom: 1px solid var(--panel-border); text-align: right; font-family: var(--mono); }
+.mtbl td:first-child { font-family: var(--sans); }
+.mtbl td .d { display: block; font-family: var(--sans); font-size: 11.5px; color: var(--text-3); }
+.mtbl .better { color: var(--good); } .mtbl .worse { color: var(--bad); }
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+@media (max-width: 800px) { .charts { grid-template-columns: 1fr; } }
+.chart { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.025); border: 1px solid var(--panel-border); }
+.chart h4 { margin: 0 0 2px; font-size: 13px; } .chart p { margin: 0 0 8px; font-size: 11.5px; color: var(--text-3); }
+.chart canvas { width: 100%; height: 190px; display: block; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.thr { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.025); border: 1px solid var(--panel-border); }
+.thr input[type=range] { width: 100%; accent-color: #8b7cf6; }
+.thr .tv { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
+.thr .tv b { font-family: var(--mono); }
+.habits-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+.habits-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--panel-border); }
+.habits-tbl .bar { height: 8px; border-radius: 99px; background: linear-gradient(90deg, #6a8cff, #22d3ee); }
+
+/* help popover */
+.help { display: inline-grid; place-items: center; width: 17px; height: 17px; padding: 0; border-radius: 50%; font: italic 700 11px/1 Georgia, serif; color: var(--text-2); background: rgba(255,255,255,.06); border: 1px solid var(--panel-border-strong); cursor: help; flex: none; margin-top: 1px; }
+.help:hover, .help:focus-visible { color: #fff; background: var(--accent-a); border-color: var(--accent-a); outline: none; }
+.help-pop {
+  --ax: 50%; position: fixed; z-index: 60; width: min(400px, calc(100vw - 32px)); padding: 16px 18px; border-radius: 18px; font-size: 13px; line-height: 1.55;
+  color: var(--text-2); pointer-events: none; visibility: hidden;
+  background: linear-gradient(rgb(14, 19, 34), rgb(10, 14, 26)) padding-box, linear-gradient(135deg, rgba(106,140,255,.85), rgba(176,108,255,.7) 45%, rgba(34,211,238,.75)) border-box;
+  border: 1px solid transparent; box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 40px rgba(106,140,255,.18);
+}
+.help-pop.show { visibility: visible; }
+.help-pop::before { content: ""; position: absolute; left: calc(var(--ax) - 7px); top: -7px; width: 12px; height: 12px; transform: rotate(45deg); background: rgb(14, 19, 34); border-left: 1px solid rgba(140,150,255,.8); border-top: 1px solid rgba(140,150,255,.8); border-radius: 3px 0 0 0; }
+.help-pop.above::before { top: auto; bottom: -7px; border: 0; border-right: 1px solid rgba(150,120,255,.75); border-bottom: 1px solid rgba(150,120,255,.75); border-radius: 0 0 3px 0; background: rgb(10, 14, 26); }
+.help-pop h5 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--text); }
+.help-pop .sec { margin-top: 10px; padding: 9px 11px; border-radius: 12px; color: var(--text); background: linear-gradient(90deg, rgba(34,211,238,.12), rgba(34,211,238,.03)); box-shadow: inset 3px 0 0 var(--accent-c); }
+.help-pop .sec b { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--accent-c); margin-bottom: 3px; }
+.mono { font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🧪</div>
+      <div>
+        <h1>Behavioral ID — Test Lab</h1>
+        <p>Every scenario the engine should handle: automated checks run against the real engine; hands-on checks guide you and diagnose what went wrong. <a href="index.html">← back to the dashboard</a></p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="primary" id="btnRunAll">▶ Run all automated</button>
+      <button id="btnReset">↺ Reset results</button>
+      <button id="btnCopy">⧉ Copy report</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="scen">🧪 Scenarios</button>
+    <button class="tab" data-tab="cal">📐 Calibration <span class="tab-note">measure real accuracy</span></button>
+  </nav>
+
+  <section class="summary">
+    <div class="card ringbox">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="11" />
+        <circle id="ringPass" cx="60" cy="60" r="50" fill="none" stroke="#22c08a" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" />
+        <circle id="ringFail" cx="60" cy="60" r="50" fill="none" stroke="#ef5b5b" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" /></svg>
+      <div class="c"><div><b id="ringPct">0%</b><span>passed</span></div></div>
+    </div>
+    <div class="card stat" style="--sc: var(--text-3)"><div class="k">Scenarios</div><div class="v" id="sTotal">0</div><div class="d" id="sTotalD"></div></div>
+    <div class="card stat" style="--sc: var(--good)"><div class="k">Passed</div><div class="v" id="sPass">0</div><div class="d">verified working</div></div>
+    <div class="card stat" style="--sc: var(--bad)"><div class="k">Failed</div><div class="v" id="sFail">0</div><div class="d">needs attention</div></div>
+    <div class="card stat" style="--sc: var(--warn)"><div class="k">Skipped</div><div class="v" id="sSkip">0</div><div class="d">not supported here</div></div>
+    <div class="card stat" style="--sc: var(--accent-b)"><div class="k">Not run</div><div class="v" id="sTodo">0</div><div class="d" id="sTodoD">waiting</div></div>
+  </section>
+
+  <div class="filters" id="filters"></div>
+
+  <div class="main">
+    <div id="list"></div>
+    <div id="calib" style="display:none">
+      <section class="card cal-card">
+        <div class="cal-h"><span class="step-n">1</span><div><h2>Record real sessions</h2><p>Each person types (and clicks) in the test bench until the evidence gate opens. Only statistics are saved — never the text.</p></div></div>
+        <div class="cal-form">
+          <label>Participant code<input id="cPart" list="cPartList" placeholder="e.g. P01" autocomplete="off" /><datalist id="cPartList"></datalist></label>
+          <label>Device<input id="cDev" list="cDevList" placeholder="e.g. MacBook trackpad" autocomplete="off" /><datalist id="cDevList"><option>MacBook built-in keyboard + trackpad</option><option>External keyboard + mouse</option><option>External keyboard + trackpad</option><option>Windows laptop</option></datalist></label>
+        </div>
+        <div class="cal-opts">
+          <label><input type="checkbox" id="cClicks" checked /> Include trackpad / mouse clicks</label>
+          <label><input type="checkbox" id="cQuick" /> Quick thresholds (shorter, less accurate)</label>
+          <label><input type="checkbox" id="cAuto" checked /> Save automatically when the gate opens</label>
+        </div>
+        <div class="g-btns"><button class="primary" id="cStart">● Start recording</button><button id="cSave" disabled>💾 Save sample</button><button id="cStop" disabled>✕ Stop</button></div>
+        <div class="checks" id="cChecks"></div>
+        <div id="cMsg"></div>
+        <p class="cal-tip">Protocol: give every person a code (P01, P02…), not their name. Aim for <b>3 sessions per person on different days</b>, about 3 minutes each, and a few people on a second device. More people → more trustworthy numbers.</p>
+      </section>
+
+      <section class="card cal-card">
+        <div class="cal-h"><span class="step-n">2</span><div><h2>Dataset</h2><p>Samples from this browser. Export from each machine and import here to combine.</p></div></div>
+        <div class="meters" id="cMeters"></div>
+        <div class="tbl-wrap"><table class="ctbl" id="cTable"></table></div>
+        <div class="g-btns" style="margin-top:10px">
+          <button id="cExport">⤓ Export</button><button id="cImport">⤒ Import &amp; merge</button><input type="file" id="cFile" accept="application/json" style="display:none" />
+          <button id="cDemo" title="Adds clearly-labelled simulated people so you can try the analysis">🧪 Add simulated demo data</button>
+          <button id="cClear" class="danger">🗑 Clear dataset</button>
+        </div>
+      </section>
+
+      <section class="card cal-card">
+        <div class="cal-h"><span class="step-n">3</span><div><h2>Measure &amp; calibrate</h2><p>Every session is tested as a returning user (against everyone) and as a stranger (with that person removed). Calibration is validated on people it never saw.</p></div></div>
+        <div class="g-btns"><button class="primary" id="cRun">▶ Run analysis</button></div>
+        <div id="cResults"></div>
+      </section>
+    </div>
+    <aside class="bench">
+      <div class="guide" id="guide">
+        <h3>🧑‍🔬 Test bench</h3>
+        <div class="empty" id="guideEmpty">Pick a <b>hands-on</b> test and press <b>Start</b>. Its instructions, live checks and diagnosis appear here, and you perform it in the capture area below.<br><br>Automated tests run in the same bench in the background.</div>
+        <div id="guideBody" style="display:none"></div>
+      </div>
+      <div class="frame-wrap">
+        <span class="chip lbl" id="benchLbl">engine: loading…</span>
+        <iframe id="bench" title="Test bench — the real dashboard engine in test mode" src="index.html?test=1&embed=1"></iframe>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="help-pop" id="helpPop" role="tooltip"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+ * Test Lab — runs scenarios against the real engine (index.html?test=1&embed=1 in an iframe).
+ * The engine uses a separate vault in test mode, so your saved identities are never touched.
+ * ===================================================================== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = $('#bench');
+let W = null;                                  // engine window
+const E = (code) => W.eval(code);              // evaluate inside the engine (sees its top-level let/const)
+const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+const isMac = /Mac/i.test(navigator.platform || navigator.userAgent);
+
+/* ---------------- engine bootstrap ---------------- */
+function waitForEngine() {
+  return new Promise((resolve) => {
+    const tick = () => {
+      try { if (frame.contentWindow && !frame.contentWindow.__stale && frame.contentWindow.document.readyState === 'complete' && frame.contentWindow.eval('typeof evaluate === "function" && !!S')) { W = frame.contentWindow; installHelpers(); $('#benchLbl').textContent = 'engine: ready (test vault)'; $('#benchLbl').className = 'chip good lbl'; return resolve(); } } catch (e) { /* loading */ }
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+async function reloadEngine() {
+  $('#benchLbl').textContent = 'engine: reloading…'; $('#benchLbl').className = 'chip lbl';
+  frame.contentWindow.__stale = true; W = null; // marker: wait until a fresh document replaces this one
+  frame.contentWindow.location.reload();
+  await waitForEngine();
+}
+function installHelpers() {
+  // Reverse keyboard maps (character → physical key code) and a deterministic typist simulator.
+  E(`window.__codesFor = (w) => { const inv = {}; for (const sc in LAYOUTS) for (const [k, v] of Object.entries(LAYOUTS[sc])) if (!(v in inv)) inv[v] = k; return [...w].map((ch) => inv[ch.toLowerCase()] || inv[ch] || 'KeyX'); };`);
+  E(`window.__sim = ${SIM.toString()};`);
+}
+/** Fresh engine state: empty test vault, new session, default options. */
+function resetEngine() {
+  E(`setCalib(null, false); vault = []; saveVault(); alertsLog.length = 0; newSession(); opt.quick = false; opt.kbOnly = false; S.aiAdj = null; render(true);`);
+}
+/** Type text through the engine's real keyboard listeners (synthetic events). '⌫' = Backspace. */
+function typeText(str, layout = 'latin') {
+  E(`(() => {
+    const inv = {}; for (const [k, v] of Object.entries(LAYOUTS[${JSON.stringify(layout)}])) inv[v] = k;
+    const us = {}; for (const [k, v] of Object.entries(LAYOUTS.latin)) us[v] = k;
+    const ta = document.querySelector('#typing');
+    const press = (code, key) => { ta.dispatchEvent(new KeyboardEvent('keydown', { code, key, bubbles: true })); ta.dispatchEvent(new KeyboardEvent('keyup', { code, key, bubbles: true })); };
+    for (const ch of ${JSON.stringify(str)}) {
+      if (ch === ' ') press('Space', ' ');
+      else if (ch === '⌫') press('Backspace', 'Backspace');
+      else press(inv[ch] || us[ch.toLowerCase()] || 'KeyN', ch);
+    }
+    finalizeWord(nowMs()); render(true);
+  })()`);
+}
+
+/* A synthetic typist with person-specific habits (timing, digraph rhythm, clicks, force, pointer, typo habits). Runs inside the engine. */
+function SIM(P, seed, pairSeed) {
+  let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+  const pairOff = (a, b) => { let h = (pairSeed ^ 0x9e3779b9) >>> 0; for (const c of a + b) { h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; } return Math.exp(((h % 1000) / 1000 - 0.5) * 0.8); };
+  const text = 'the quick brown fox jumps over the lazy dog while the five boxing wizards jump quickly and everyone types with a rhythm as personal as a signature ';
+  const codeOf = (ch) => (ch === ' ' ? 'Space' : 'Key' + ch.toUpperCase());
+  let t = performance.now() - 120000; const base = t; let prev = ' ';
+  for (let rep = 0; rep < 4; rep++) for (const ch of text) {
+    const hold = Math.exp(Math.log(P.dwell) + 0.2 * gauss()) * (ch === ' ' ? P.space : 1) * ('qwertasdfgzxcvb'.includes(ch) ? P.hand : 1);
+    S.keys.push({ code: codeOf(ch), down: t, up: t + hold }); S.downs++;
+    t += Math.max(30, P.dd * pairOff(prev, ch) * Math.exp(0.25 * gauss())); prev = ch;
+    if (rnd() < 0.02) t += 1500 + rnd() * 2000;
+  }
+  const ws = text.trim().split(' ');
+  for (let i = 0; i < 100; i++) { const fix = rnd() < P.fix; S.words.push({ text: ws[i % ws.length], codes: [], t0: base + i * 300, tEnd: base + i * 300 + 200, cls: 'word', lang: 'en', weight: 1, corrections: fix ? 1 : 0, corrLat: fix ? [P.react * Math.exp(0.3 * gauss())] : [] }); }
+  for (let i = 0; i < 8; i++) S.shifts.push({ side: rnd() < P.shiftL ? 'ShiftLeft' : 'ShiftRight', down: base + i * 2000, lead: P.lead * (1 + 0.2 * gauss()), up: base + i * 2000 + 200 });
+  for (let i = 0; i < 25; i++) {
+    const d = base + i * 3000; const pf = P.force + 0.12 * gauss();
+    S.clicks.push({ down: d, up: d + P.click, hold: Math.exp(Math.log(P.click) + 0.2 * gauss()), peakForce: pf, ramp: P.ramp * (1 + 0.3 * gauss()), peakPressure: 0, preIdle: P.pre * Math.exp(0.4 * gauss()), x: 200 + i * 40, y: 300,
+      approach: P.approach * Math.exp(0.3 * gauss()), holdMean: pf * P.holdFrac * (1 + 0.05 * gauss()), release: P.release * Math.exp(0.3 * gauss()), deep: rnd() < P.deep });
+  }
+  S.forceSeen = true;
+  for (let i = 0; i < 40; i++) { const sp = Math.exp(Math.log(P.speed) + 0.3 * gauss()); S.strokes.push({ t: base + i * 1500, len: 300, chord: 300 * Math.min(0.99, P.straight + 0.04 * gauss()), dur: 300 / sp, speed: sp, peak: sp * P.peak * (1 + 0.1 * gauss()), turn: P.turn * Math.exp(0.3 * gauss()) }); }
+  render(true);
+  const r = S.result;
+  return { ready: r.ready, decision: r.decision, best: r.best ? r.best.profile.id : null, name: r.best ? (r.best.profile.name || null) : null, post: r.best ? r.best.posterior : 0, devs: r.best ? r.best.deviations.map((d) => d.id) : [], gateBlocked: !!r.gateBlocked };
+}
+const PERSON_A = { dwell: 95, space: 1.1, hand: 1.05, dd: 190, shiftL: 0.9, lead: 110, click: 85, force: 1.45, ramp: 55, pre: 160, speed: 0.7, straight: 0.88, peak: 2.3, turn: 0.22, fix: 0.08, react: 380, approach: 70, holdFrac: 0.8, release: 45, deep: 0.1 };
+function randomPeople(n, seed) {
+  let ps = seed; const R = () => { ps = (ps * 16807) % 2147483647; return ps / 2147483647; };
+  return Array.from({ length: n }, (_, i) => ({ pair: 1000 + i * 17, P: { dwell: 75 + R() * 60, space: 0.85 + R() * 0.35, hand: 0.88 + R() * 0.24, dd: 150 + R() * 150, shiftL: R(), lead: 80 + R() * 120, click: 65 + R() * 70, force: 1.05 + R() * 0.8, ramp: 35 + R() * 70, pre: 100 + R() * 250, speed: 0.3 + R() * 0.8, straight: 0.78 + R() * 0.15, peak: 1.8 + R() * 0.9, turn: 0.15 + R() * 0.25, fix: 0.03 + R() * 0.15, react: 250 + R() * 400, approach: 50 + R() * 90, holdFrac: 0.6 + R() * 0.3, release: 30 + R() * 90, deep: R() * 0.2 } }));
+}
+const sim = (P, seed, pair) => { E('newSession()'); return W.__sim(P, seed, pair); };
+async function enroll(P, seed, pair, name) { const r = sim(P, seed, pair); W.document.querySelector('#idName').value = name || ''; await E('saveSession()'); return { ...r, id: E('S.savedId') }; }
+
+/* ---------------- assertion helper ---------------- */
+function A() {
+  const lines = []; let ok = true;
+  return {
+    check(cond, msg) { lines.push({ k: cond ? 'ok' : 'no', msg }); if (!cond) ok = false; return cond; },
+    info(msg) { lines.push({ k: 'inf', msg }); },
+    done() { return { pass: ok, lines }; },
+  };
+}
+const pct = (x) => (x * 100).toFixed(1) + '%';
+
+/* =====================================================================
+ * AUTOMATED SCENARIOS
+ * ===================================================================== */
+const AUTO = [
+  // ---- Text understanding
+  { id: 'T01', cat: 'Text understanding', name: 'Real words are recognised', short: 'Genuine words in 7 languages are not mistaken for nonsense.',
+    explain: 'Feeds 120+ held-out real words (English, Spanish, French, German, Italian, Russian, Hebrew) that are not in the built-in word lists, and counts how many are wrongly flagged as nonsense.',
+    verify: 'Pass if at most 2% of real words are flagged.',
+    run() {
+      const a = A();
+      const text = 'Quarterly revenue grew strongly across every region while customer churn declined and the onboarding experience improved dramatically. Engineers reviewed the infrastructure, optimized database queries, deployed monitoring dashboards, and documented architecture decisions. Fraud analysts investigate suspicious transactions, verify identities, authenticate devices and escalate unusual behaviour patterns quickly. Mañana tenemos una reunión importante con el equipo financiero para revisar los resultados trimestrales. Demain matin nous présenterons les résultats financiers aux investisseurs. Morgen früh besprechen wir die Quartalszahlen mit dem Vorstand. Domani mattina presenteremo i risultati agli investitori. Руководство компании рассмотрит предложение клиентов после праздников. Специалисты проверяют подозрительные операции каждый день. הלקוחות ביקשו לעדכן את פרטי החשבון לפני סוף החודש. המחלקה הטכנית בודקת את המערכת החדשה ומתקנת תקלות';
+      const words = text.split(/[^\p{L}]+/u).filter((w) => [...w].length >= 3);
+      const flagged = words.filter((w) => W.analyzeWord(w, W.__codesFor(w)).cls === 'gibberish');
+      a.info(`${words.length} real words tested`);
+      a.check(flagged.length / words.length <= 0.02, `${flagged.length} wrongly flagged (${pct(flagged.length / words.length)})${flagged.length ? ': ' + flagged.slice(0, 6).join(', ') : ''}`);
+      return a.done();
+    } },
+  { id: 'T02', cat: 'Text understanding', name: 'Keyboard mashing is caught', short: 'Random key mashing in Latin, Hebrew and Cyrillic is classified as nonsense.',
+    explain: 'Tests 40 typical mash strings such as "asdfgh", "sdkfjh", "qwerty", "שדגכ", "фывап". Detection uses adjacent-key patterns, missing vowels, consonant clusters, repeats and implausible letter sequences.',
+    verify: 'Pass if at least 85% are classified as nonsense.',
+    run() {
+      const a = A();
+      const list = ['asdfgh', 'sdkfjh', 'qwerty', 'jkljkl', 'xcvbnm', 'fghfgh', 'lkjhgf', 'aaaaa', 'ksjdhf', 'zxcvb', 'hjkdsa', 'dfgdfg', 'wqeqwe', 'nmnmnm', 'skdj', 'flkjsdlf', 'gjrkdl', 'ytrewq', 'sdfsdf', 'hgfhgf', 'poiuy', 'mnbvc', 'dkdkdk', 'fjfjfj', 'alskdj', 'qpwoei', 'bvncmx', 'ghfjdk', 'שדגכ', 'כעיחל', 'גכעיח', 'דגכע', 'ןםפ', 'לךחי', 'ששששש', 'фывап', 'олдж', 'йцукен', 'ячсми', 'прол'];
+      const missed = list.filter((w) => W.analyzeWord(w, W.__codesFor(w)).cls !== 'gibberish');
+      a.check((list.length - missed.length) / list.length >= 0.85, `${list.length - missed.length}/${list.length} caught${missed.length ? ' · missed: ' + missed.join(', ') : ''}`);
+      return a.done();
+    } },
+  { id: 'T03', cat: 'Text understanding', name: 'Wrong keyboard language is detected', short: 'Words typed with the wrong layout active are recognised as slips, not nonsense.',
+    explain: 'On a Hebrew layout, the keys A-K-U-O spell "שלום". If the English layout is active you get "akuo". The engine remaps the physical keys to other layouts and checks for a real word.',
+    verify: 'Pass if akuo→שלום, tbjbu→אנחנו and ghbdtn→привет are all detected as layout slips.',
+    run() {
+      const a = A();
+      for (const [typed, meant] of [['akuo', 'שלום'], ['tbjbu', 'אנחנו'], ['ghbdtn', 'привет']]) {
+        const r = W.analyzeWord(typed, W.__codesFor(typed));
+        a.check(r.cls === 'wrong-layout' && r.intended === meant, `“${typed}” → ${r.cls}${r.intended ? ' “' + r.intended + '”' : ''} (expected “${meant}”)`);
+      }
+      return a.done();
+    } },
+  { id: 'T04', cat: 'Text understanding', name: 'Mashing is never a layout slip', short: 'Key mashing that happens to spell letters in another alphabet stays “nonsense”.',
+    explain: 'Strings like "lkjhgf" map to Cyrillic letters, and "nmnmnm" to Hebrew letters. They must be treated as mashing, not as an honest wrong-layout mistake.',
+    verify: 'Pass if none of them is classified as a layout slip.',
+    run() {
+      const a = A();
+      for (const w of ['lkjhgf', 'nmnmnm', 'asdfgh', 'fjfjfj']) { const r = W.analyzeWord(w, W.__codesFor(w)); a.check(r.cls !== 'wrong-layout', `“${w}” → ${r.cls}`); }
+      return a.done();
+    } },
+  { id: 'T05', cat: 'Text understanding', name: 'Nonsense is excluded from the ID', short: 'Keystrokes of nonsense words never reach the biometric model.',
+    explain: 'Types real sentences plus mashed words through the real keyboard listeners. Checks that the mashed keystrokes are marked as ignored, are excluded from key-hold statistics, and do not count toward the evidence gate.',
+    verify: 'Pass if every keystroke of a nonsense word is excluded and the real-word count ignores them.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('hello this is a real sentence about the bank account ');
+      typeText('asdfgh sdkfjh xcvbnm qwerty ');
+      const r = E(`(() => { const X = extract(); const ign = S.keys.filter((k) => k.w && k.w.cls === 'gibberish'); return { ign: ign.length, real: X.text.real, gib: X.text.gibberish, excluded: X.text.excludedKeys }; })()`);
+      a.check(r.gib === 4, `${r.gib} nonsense words detected (expected 4)`);
+      a.check(r.ign === 24 && r.excluded === 24, `${r.excluded} keystrokes excluded from the model (expected 24)`);
+      a.check(r.real === 8, `${r.real} real words count toward the gate (expected 8: hello, this, real, sentence, about, the, bank, account)`);
+      return a.done();
+    } },
+  { id: 'T06', cat: 'Text understanding', name: 'Nonsense is masked on screen', short: 'Ignored tokens are shown as “as•••gh”, never in full.',
+    explain: 'Nonsense might be a password typed into the wrong field, so the report shows only the first and last two characters.',
+    verify: 'Pass if the masked chips appear and the full token is nowhere in the dashboard text.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('please verify zkqxjvwp now ');
+      const html = W.document.body.textContent;
+      a.check(W.document.querySelector('#rpGib').textContent.includes('zk•••wp'), 'masked chip “zk•••wp” shown');
+      a.check(!html.includes('zkqxjvwp'), 'full token not shown anywhere on the dashboard');
+      return a.done();
+    } },
+  { id: 'T07', cat: 'Text understanding', name: 'Heavy nonsense raises an evasion flag', short: 'More than 30% nonsense words turns the report red: “possible evasion”.',
+    explain: 'Someone trying to fool the detector by mashing keys should be called out, not silently ignored.',
+    verify: 'Pass if a red “Possible evasion” finding appears.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('hello there friend ');
+      typeText('asdfgh sdkfjh xcvbnm qwerty dfgdfg ksjdhf ');
+      const f = [...W.document.querySelectorAll('#rpFindings .finding.bad')].map((x) => x.textContent).join(' | ');
+      a.check(/evasion/i.test(f), 'red “Possible evasion” finding shown');
+      return a.done();
+    } },
+  { id: 'T08', cat: 'Language', name: 'Language is identified', short: 'English, Spanish, French, German, Italian, Russian and Hebrew sentences are labelled correctly.',
+    explain: 'Each sentence is typed through the keyboard listeners and the language timeline is read back. Arabic support uses the same mechanism.',
+    verify: 'Pass if every sentence produces a single segment with the right language.',
+    run() {
+      const a = A();
+      const cases = [['en', 'the customer called the bank about the account balance and the payment', 'latin'], ['es', 'hola hoy estoy probando el sistema nuevo del banco para revisar mi cuenta', 'latin'], ['fr', 'bonjour je suis dans le bureau et nous parlons avec le client de la banque', 'latin'], ['de', 'hallo ich bin heute im büro und wir sprechen mit dem kunden der bank', 'latin'], ['it', 'ciao oggi sono in ufficio e parliamo con il cliente della banca', 'latin'], ['ru', 'привет сегодня мы работаем с клиентом банка и проверяем счёт', 'cyrillic'], ['he', 'שלום היום אנחנו בודקים את המערכת החדשה של הבנק', 'hebrew']];
+      for (const [lang, txt, lay] of cases) {
+        resetEngine(); typeText(txt + ' ', lay);
+        const la = E('languageAnalysis(S.words)');
+        a.check(la.segs.length === 1 && la.current === lang, `${lang}: detected ${la.segs.map((s) => s.lang).join('→') || 'nothing'}`);
+      }
+      return a.done();
+    } },
+  { id: 'T09', cat: 'Language', name: 'Language switches are reported', short: 'English → Hebrew → English produces two switch findings.',
+    explain: 'Switching language mid-session can change typing rhythm, so it is reported with a timestamp and shown on the language timeline.',
+    verify: 'Pass if the timeline is EN │ HE │ EN and two “Language switch” findings appear.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('hello this is a test of the bank login page today ');
+      typeText('שלום אנחנו בודקים את המערכת החדשה היום ', 'hebrew');
+      typeText('and now back to english again please ');
+      const la = E('languageAnalysis(S.words)');
+      a.check(la.segs.map((s) => s.lang).join('→') === 'en→he→en', `timeline: ${la.segs.map((s) => s.lang).join(' │ ')}`);
+      const n = [...W.document.querySelectorAll('#rpFindings .finding')].filter((f) => /Language switch/.test(f.textContent)).length;
+      a.check(n === 2, `${n} switch findings`);
+      return a.done();
+    } },
+  { id: 'T10', cat: 'Language', name: 'One foreign word is not a switch', short: 'A single “hola” inside English text does not count as a language change.',
+    explain: 'Language segments need two consecutive confirming words in a sliding majority vote, so a borrowed word or a name does not trigger a switch.',
+    verify: 'Pass if there is one English segment and no switch.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('we said hola to the customer and then we checked the account again ');
+      const la = E('languageAnalysis(S.words)');
+      a.check(la.switches.length === 0 && la.current === 'en', `segments: ${la.segs.map((s) => s.lang).join(' │ ')}`);
+      return a.done();
+    } },
+  { id: 'T11', cat: 'Language', name: 'Languages tile is not inflated', short: 'Words shared between languages (“mi”, “del”) do not add extra languages.',
+    explain: 'Spanish then English text once showed four languages because short words exist in several dictionaries. Only confirmed timeline segments count now.',
+    verify: 'Pass if the tile shows exactly “Spanish · English”.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('hola hoy estoy probando el sistema nuevo del banco para revisar mi cuenta y el saldo ');
+      typeText('the system works well and the customer is happy ');
+      const k = [...W.document.querySelectorAll('#rpKpis .kpi')].find((x) => /^Languages/i.test(x.querySelector('.kl').textContent));
+      const tile = k ? `${k.querySelector('.kv2').textContent.trim()} · ${k.querySelector('.kc').textContent.trim()}` : '—';
+      a.check(tile === '2 · Spanish · English', `tile: ${tile}`);
+      return a.done();
+    } },
+  // ---- Editing habits
+  { id: 'E01', cat: 'Editing habits', name: 'Instant typo fix is counted', short: 'Fixing a typo before finishing the word counts as an instant fix.',
+    explain: 'Types “tomorow”, erases three letters and types “rrow”, then a space. That is one instant fix, and a reaction time is measured.',
+    verify: 'Pass if exactly one instant fix and zero delayed corrections are recorded.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('see you tomorow⌫⌫⌫rrow morning ');
+      const r = E(`({ fixes: S.words.reduce((n, w) => n + (w.corrections || 0), 0), delayed: S.delayedCorrections, word: (S.words.find((w) => w.text === 'tomorrow') || {}).cls })`);
+      a.check(r.fixes === 1, `${r.fixes} instant fix(es)`);
+      a.check(r.delayed === 0, `${r.delayed} delayed corrections`);
+      a.check(r.word === 'word', `final word “tomorrow” is a real word`);
+      return a.done();
+    } },
+  { id: 'E02', cat: 'Editing habits', name: 'Delayed correction is counted', short: 'Going back into an already-finished word is a delayed correction.',
+    explain: 'Types “hello wrold ”, then Backspace six times (removing the space and the word) and retypes “world”.',
+    verify: 'Pass if one delayed correction and no instant fixes are recorded.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('hello wrold ⌫⌫⌫⌫⌫⌫world ');
+      const r = E(`({ fixes: S.words.reduce((n, w) => n + (w.corrections || 0), 0), delayed: S.delayedCorrections })`);
+      a.check(r.delayed === 1, `${r.delayed} delayed correction(s)`);
+      a.check(r.fixes === 0, `${r.fixes} instant fixes`);
+      return a.done();
+    } },
+  { id: 'E03', cat: 'Editing habits', name: 'Fixed layout slip is tracked', short: '“akuo” deleted and retyped in Hebrew is a slip marked “fixed”.',
+    explain: 'The slip is kept in the record even after the user corrects it, because how often someone types in the wrong layout is part of their habits.',
+    verify: 'Pass if one slip “akuo → שלום” is recorded as fixed.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('akuo ⌫⌫⌫⌫⌫');
+      typeText('שלום לכולם ', 'hebrew');
+      const sl = E('S.slips');
+      a.check(sl.length === 1 && sl[0].intended === 'שלום', `${sl.length} slip(s): ${sl.map((x) => x.typed + '→' + x.intended).join(', ')}`);
+      a.check(sl[0] && sl[0].fixed === true, 'marked as fixed by the user');
+      return a.done();
+    } },
+  // ---- Identity engine
+  { id: 'I01', cat: 'Identity engine', name: 'No ID on thin data', short: 'The evidence gate withholds an ID until enough data exists.',
+    explain: 'With only a sentence typed, the engine must stay in “collecting”, whatever the vault contains.',
+    verify: 'Pass if the decision is “collecting” and the Save button is disabled.',
+    run() {
+      const a = A(); resetEngine();
+      typeText('just a short sentence ');
+      a.check(E('S.result.decision') === 'collecting', `decision: ${E('S.result.decision')}`);
+      a.check(W.document.querySelector('#btnSave').disabled, 'Save button disabled');
+      return a.done();
+    } },
+  { id: 'I02', cat: 'Identity engine', name: 'Returning users are recognised', short: '10 simulated people enroll, then each returns 3 times.',
+    explain: 'Each simulated person has their own timing, key-pair rhythm, typo habits, clicks, force and pointer style. Return sessions use new random noise.',
+    verify: 'Pass if at least 90% of returns are recognised as the right person, and none as the wrong person.',
+    async run() {
+      const a = A(); resetEngine();
+      const people = randomPeople(14, 4321);
+      for (let i = 0; i < 10; i++) people[i].id = (await enroll(people[i].P, 10 + i, people[i].pair, 'Person' + i)).id;
+      let ok = 0, wrong = 0, n = 0;
+      for (let i = 0; i < 10; i++) for (let k = 0; k < 3; k++) { const r = sim(people[i].P, 500 + i * 7 + k, people[i].pair); n++; if (r.decision === 'match' && r.best === people[i].id) ok++; else if (r.decision === 'match') wrong++; }
+      a.check(ok / n >= 0.9, `${ok}/${n} recognised (${pct(ok / n)})`);
+      a.check(wrong === 0, `${wrong} matched to the wrong person`);
+      return a.done();
+    } },
+  { id: 'I03', cat: 'Identity engine', name: 'Strangers are not accepted', short: '6 never-seen people must not be matched to any enrolled identity.',
+    explain: 'False acceptance is the critical failure for a bank. Strangers should get “new identity” or “inconclusive”, never “recognized”.',
+    verify: 'Pass if 0 of 6 strangers are accepted.',
+    async run() {
+      const a = A(); resetEngine();
+      const people = randomPeople(16, 4321);
+      for (let i = 0; i < 10; i++) await enroll(people[i].P, 10 + i, people[i].pair, 'P' + i);
+      const acc = []; for (let i = 10; i < 16; i++) { const r = sim(people[i].P, 900 + i, people[i].pair); if (r.decision === 'match') acc.push(i); a.info(`stranger ${i - 9}: ${r.decision} (closest ${pct(r.post)})`); }
+      a.check(acc.length === 0, `${acc.length}/6 strangers accepted`);
+      return a.done();
+    } },
+  { id: 'I04', cat: 'Identity engine', name: 'Look-alikes are blocked', short: 'Same global habits but a different key-pair rhythm must not match.',
+    explain: 'Two people can share average speed and hold times, but rarely the same relative speed on every key pair. The digraph gate catches this.',
+    verify: 'Pass if 0 of 5 look-alikes are accepted.',
+    async run() {
+      const a = A(); resetEngine();
+      const people = randomPeople(5, 777);
+      for (let i = 0; i < 5; i++) await enroll(people[i].P, 10 + i, people[i].pair, 'L' + i);
+      let acc = 0; for (let i = 0; i < 5; i++) { const r = sim(people[i].P, 4242 + i, 31337 + i); if (r.decision === 'match') acc++; a.info(`look-alike ${i + 1}: ${r.decision}${r.gateBlocked ? ' (digraph gate)' : ''}`); }
+      a.check(acc === 0, `${acc}/5 look-alikes accepted`);
+      return a.done();
+    } },
+  { id: 'I05', cat: 'Identity engine', name: 'Named identity is matched by name', short: 'Enroll as “Amit1”, return, and the card shows “Amit1”.',
+    explain: 'The name is only a label: matching is behavioural. The name must appear on the identity card, the report and the vault.',
+    verify: 'Pass if the returning session shows “Recognized: Amit1”.',
+    async run() {
+      const a = A(); resetEngine();
+      await enroll(PERSON_A, 1, 7, 'Amit1');
+      const r = sim(PERSON_A, 2, 7);
+      a.check(r.decision === 'match' && r.name === 'Amit1', `decision ${r.decision}, name ${r.name}`);
+      a.check(/Amit1/.test(W.document.querySelector('#rpTitle').textContent), `report: “${W.document.querySelector('#rpTitle').textContent}”`);
+      return a.done();
+    } },
+  { id: 'I06', cat: 'Identity engine', name: 'Self-consistency ≥ 95%', short: 'The first half of a session recognises the second half.',
+    explain: 'A template built from only the first half of a session is used to score the second half, which checks that a person is stable within one sitting.',
+    verify: 'Pass if the same-person probability is at least 95%.',
+    run() {
+      const a = A(); resetEngine(); sim(PERSON_A, 3, 7);
+      const out = E(`(() => { const mid = S.keys[Math.floor(S.keys.length / 2)].down; const A1 = extract(-Infinity, mid), B1 = extract(mid, Infinity); const tmp = { id: 'SELF', features: {}, digraphs: {}, sessions: 0 }; mergeInto(tmp, A1); const sc = scoreAgainst(B1, tmp); return 1 / (1 + Math.exp(-sc.total)); })()`);
+      a.check(out >= 0.95, `same-person probability ${pct(out)}`);
+      return a.done();
+    } },
+  // ---- Anomaly reporting
+  { id: 'R01', cat: 'Anomaly reporting', name: 'One changed habit is reported', short: 'Same person now uses the right Shift key: recognised, with that one habit reported.',
+    explain: 'If all parameters match except one or two, the session is still recognised, but the deviation is reported as a banner, a finding and a bf:anomaly DOM event.',
+    verify: 'Pass if the user is recognised and a “matched-with-deviation” report names the Shift-key preference.',
+    async run() {
+      const a = A(); resetEngine();
+      await enroll(PERSON_A, 1, 7, 'Amit1');
+      let evt = null; const h = (e) => { evt = e.detail; }; W.document.addEventListener('bf:anomaly', h);
+      const r = sim({ ...PERSON_A, shiftL: 0.05 }, 2, 7);
+      W.document.removeEventListener('bf:anomaly', h);
+      a.check(r.decision === 'match', `decision: ${r.decision}`);
+      a.check(evt && evt.type === 'matched-with-deviation' && evt.deviating.some((d) => /Shift/i.test(d.parameter)), `bf:anomaly event: ${evt ? evt.type + ' · ' + evt.deviating.map((d) => d.parameter).join(', ') : 'none'}`);
+      a.check(W.document.querySelector('#banner').classList.contains('show'), 'banner shown');
+      return a.done();
+    } },
+  { id: 'R02', cat: 'Anomaly reporting', name: 'Three or more changes are not a “near-match”', short: 'A much harder click shifts 3 linked force parameters — no 1–2 anomaly report.',
+    explain: 'The “all match except one or two” report is reserved for exactly one or two outliers. Pressing much harder moves peak force, hold force and deep-press rate together; that is a bigger change and must not be reported as a near-match.',
+    verify: 'Pass if 3+ parameters deviate and no anomaly report is emitted.',
+    async run() {
+      const a = A(); resetEngine();
+      await enroll(PERSON_A, 1, 7, 'Amit1');
+      let evt = null; const h = (e) => { evt = e.detail; }; W.document.addEventListener('bf:anomaly', h);
+      const r = sim({ ...PERSON_A, force: 2.3 }, 2, 7);
+      W.document.removeEventListener('bf:anomaly', h);
+      a.check(r.devs.length >= 3, `${r.devs.length} deviating: ${r.devs.join(', ')}`);
+      a.check(!evt, evt ? 'unexpected report: ' + evt.type : 'no near-match report');
+      return a.done();
+    } },
+  // ---- Trackpad & gestures
+  { id: 'G01', cat: 'Trackpad & gestures', name: 'Scroll momentum is measured', short: 'Two-finger scroll gestures yield duration, flick peak, momentum decay and drift.',
+    explain: 'Sends a real wheel event through the browser listener (to prove capture works), then replays 6 trackpad scroll gestures with exact timestamps: a ramp up, then a glide decaying by 0.93 per frame, with 6% sideways drift.',
+    verify: 'Pass if the listener records the event, 6 gestures are found, decay ≈ 0.93 and drift ≈ 6%.',
+    run() {
+      const a = A(); resetEngine();
+      const pad = W.document.querySelector('#gpad');
+      pad.dispatchEvent(new W.WheelEvent('wheel', { deltaY: 3.37, deltaX: 0.2, deltaMode: 0, bubbles: true, cancelable: true }));
+      a.check(E('S.wheel.length') === 1 && E('S.wheel[0].frac') === true, 'real wheel event captured as a trackpad sample');
+      // Deterministic replay at 60 Hz with 300 ms between gestures.
+      E(`(() => { S.wheel = []; let t = nowMs() - 20000;
+        for (let g = 0; g < 6; g++) {
+          const peak = 30 + g * 3; const vals = []; for (let i = 1; i <= 6; i++) vals.push(peak * i / 6 + 0.37);
+          let v = peak; while (v > 0.6) { v *= 0.93; vals.push(v + 0.01); }
+          for (const dy of vals) { t += 16; S.wheel.push({ t, dx: dy * 0.06, dy, frac: true }); }
+          t += 300;
+        } render(true); })()`);
+      const r = E(`({ n: S.result.X.gestures.length, decay: S.result.X.F.scrollDecay && S.result.X.F.scrollDecay.raw, diag: S.result.X.F.scrollDiag && S.result.X.F.scrollDiag.raw })`);
+      a.check(r.n === 6, `${r.n} gestures`);
+      a.check(r.decay && Math.abs(r.decay - 0.93) < 0.01, `momentum decay ${r.decay ? r.decay.toFixed(3) : '—'}`);
+      a.check(r.diag && Math.abs(r.diag - 0.057) < 0.02, `diagonal drift ${r.diag ? pct(r.diag) : '—'}`);
+      return a.done();
+    } },
+  { id: 'G02', cat: 'Trackpad & gestures', name: 'Pinch on the pad does not zoom the page', short: 'Pinch is captured as data while the page zoom is blocked.',
+    explain: 'In Chrome a trackpad pinch arrives as ctrl+wheel. Real ctrl+wheel events on the gesture pad must be prevented (no page zoom) and start a pinch; then 3 pinches are replayed with exact timestamps to check grouping and speed.',
+    verify: 'Pass if every real event is blocked and captured, and 3 replayed pinches are recorded.',
+    run() {
+      const a = A(); resetEngine();
+      const pad = W.document.querySelector('#gpad'); let blocked = 0;
+      for (let i = 0; i < 10; i++) { const ev = new W.WheelEvent('wheel', { deltaY: -3.5, ctrlKey: true, deltaMode: 0, bubbles: true, cancelable: true }); pad.dispatchEvent(ev); if (ev.defaultPrevented) blocked++; }
+      a.check(blocked === 10, `${blocked}/10 zoom events blocked`);
+      a.check(E('!!S.curPinch && S.curPinch.n === 10'), 'real events captured as a pinch in progress');
+      E(`(() => { S.curPinch = null; S.pinches = []; let t = nowMs() - 10000;
+        for (let p = 0; p < 3; p++) { for (let i = 0; i < 10; i++) { t += 14; pinchSample(t, 0.035, 'ctrl+wheel'); } t += 400; }
+        closePinch(); render(true); })()`);
+      a.check(E('S.pinches.length') === 3, `${E('S.pinches.length')} pinches recorded`);
+      a.check(E('!!S.result.X.F.pinchSpeed'), `pinch speed ${E('S.result.X.F.pinchSpeed ? S.result.X.F.pinchSpeed.raw.toFixed(2) + "/s" : "—"')}`);
+      return a.done();
+    } },
+  { id: 'G03', cat: 'Trackpad & gestures', name: 'Two-finger click vs ctrl+click', short: 'Secondary clicks are counted, ctrl+click is told apart.',
+    explain: 'A two-finger tap or click arrives as a context-menu event. Ctrl+click looks the same except for the ctrl flag, so it is excluded from the two-finger habit.',
+    verify: 'Pass if 2 two-finger clicks and 1 ctrl+click are recorded separately.',
+    run() {
+      const a = A(); resetEngine();
+      const pad = W.document.querySelector('#gpad');
+      pad.dispatchEvent(new W.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+      pad.dispatchEvent(new W.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+      pad.dispatchEvent(new W.MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, ctrlKey: true }));
+      const r = E(`({ two: S.ctxClicks.filter((c) => !c.ctrl).length, ctrl: S.ctxClicks.filter((c) => c.ctrl).length })`);
+      a.check(r.two === 2 && r.ctrl === 1, `${r.two} two-finger · ${r.ctrl} ctrl+click`);
+      return a.done();
+    } },
+  // ---- Safari precision
+  { id: 'S01', cat: 'Safari precision', name: 'Safari signals help a true match', short: 'With pressure-curve data, “same person” gets more likely.',
+    explain: 'Re-runs the decision with and without the 8 Safari-only parameters (pressure build-up, hold force, release, consistency, deep press, pinch rotation…) for a returning user.',
+    verify: 'Pass if the Safari parameters add positive evidence (“helped”).',
+    async run() {
+      const a = A(); resetEngine();
+      await enroll(PERSON_A, 1, 7, 'Amit1'); sim(PERSON_A, 2, 7);
+      const ab = E('ablation(S.result, SAFARI_IDS)');
+      a.check(ab && ab.used >= 5, `${ab ? ab.used : 0} Safari parameters compared`);
+      a.check(ab && ab.llr > 0.3, `evidence ${ab ? (ab.llr >= 0 ? '+' : '') + ab.llr.toFixed(2) : '—'} (×${ab ? Math.exp(ab.llr).toFixed(1) : '—'} odds)`);
+      return a.done();
+    } },
+  { id: 'S02', cat: 'Safari precision', name: 'Safari signals help reject a stranger', short: 'For a different person, the pressure data pushes away from the wrong identity.',
+    explain: 'Helping is not only raising a match: a stranger with different click pressure should be pushed further from the enrolled identity.',
+    verify: 'Pass if the Safari parameters add negative evidence against the wrong identity.',
+    async run() {
+      const a = A(); resetEngine();
+      await enroll(PERSON_A, 1, 7, 'Amit1');
+      sim({ ...PERSON_A, force: 1.1, approach: 150, holdFrac: 0.6, release: 120, deep: 0, dwell: 125, dd: 235, shiftL: 0.2, click: 125, pre: 300 }, 3, 99);
+      const ab = E('ablation(S.result, SAFARI_IDS)');
+      a.check(ab && ab.llr < -0.3, `evidence ${ab ? ab.llr.toFixed(2) : '—'} against Amit1`);
+      return a.done();
+    } },
+  { id: 'S03', cat: 'Safari precision', name: 'Panel reports this browser honestly', short: 'Supported / not supported matches the real browser.',
+    explain: 'In Chrome the Safari precision panel must say “Not available in this browser”; in Safari it must say supported.',
+    verify: 'Pass if the status matches the browser running this page.',
+    run() {
+      const a = A(); resetEngine();
+      const st = W.document.querySelector('#spStatus .t1').textContent;
+      if (isSafari) a.check(/Supported|Active/i.test(st), `Safari: “${st}”`);
+      else a.check(/Not available/i.test(st), `This browser: “${st}”`);
+      return a.done();
+    } },
+  // ---- AI pipeline
+  { id: 'A01', cat: 'On-device AI', name: 'Stub models are rejected', short: 'A Prompt API that only echoes input is treated as unsupported.',
+    explain: 'Some Chromium builds expose the Prompt API with a stub that repeats the prompt. A test prompt (“2 + 3?”) must catch this so the dashboard falls back to rule-based mode.',
+    verify: 'Pass if the dashboard shows “not supported here (stub model)”.',
+    async run() {
+      const a = A(); resetEngine();
+      W.LanguageModel = { availability: async () => 'available', create: async () => ({ clone: async function () { return this; }, destroy() {}, prompt: async (t) => 'On-device model is not available in Chromium, this API is just echoing back the input:\n' + t }) };
+      E('AI.base = null; AI.words = null; AI.stub = false;'); await E('aiCreate()');
+      a.check(E('AI.stub') === true, 'stub detected');
+      a.check(/not supported/i.test(W.document.querySelector('#pAi').textContent), `status: “${W.document.querySelector('#pAi').textContent}”`);
+      await reloadEngine();
+      return a.done();
+    } },
+  { id: 'A02', cat: 'On-device AI', name: 'AI reviews ambiguous words', short: 'Borderline words go to the model; its verdict is applied.',
+    explain: 'Uses a mock model that knows real words. “qpwoei” slips past the rules; the AI must reject it, and confirm real words such as “mortgage”.',
+    verify: 'Pass if 4 words are confirmed real and “qpwoei” becomes nonsense.',
+    async run() {
+      const a = A(); resetEngine(); installMockAI();
+      await E('aiCreate()');
+      typeText('mortgage refinancing paperwork sandwich qpwoei ');
+      for (let i = 0; i < 40 && E('S.words.some((w) => isAmbiguous(w) || w.aiPending)'); i++) await sleep(250);
+      const v = E(`S.words.filter((w) => w.ai).map((w) => w.text + ':' + w.cls)`);
+      a.check(v.includes('qpwoei:gibberish'), 'qpwoei rejected as nonsense');
+      a.check(['mortgage', 'refinancing', 'paperwork', 'sandwich'].every((w) => v.includes(w + ':word')), 'real words confirmed');
+      await reloadEngine();
+      return a.done();
+    } },
+  { id: 'A03', cat: 'On-device AI', name: 'AI can never approve a match', short: 'Adjudication on an inconclusive case stays advisory.',
+    explain: 'Even if the model says “likely same person”, the decision must stay inconclusive. Only the ≥95% statistical rule may recognise someone.',
+    verify: 'Pass if the recommendation is shown and the decision stays “inconclusive”.',
+    async run() {
+      const a = A(); resetEngine(); installMockAI(); await E('aiCreate()');
+      E(`S.result = S.result || evaluate(); S.result.ready = true; S.result.decision = 'inconclusive';
+        window.__fakeBest = { profile: { id: 'BIO-TEST', name: 'Amit1', sessions: 1, features: {} }, posterior: 0.71, rows: [], deviations: [], matched: 18, evaluated: 25, total: 1.2 };`);
+      await E(`aiAdjudicate({ ...S.result, best: __fakeBest })`);
+      E(`S.result.best = __fakeBest; S.result.cands = [__fakeBest]; renderReport(S.result);`);
+      a.check(E('S.aiAdj && S.aiAdj.rec') === 'likely_same_person_step_up', `recommendation: ${E('S.aiAdj && S.aiAdj.rec')}`);
+      a.check(E('S.result.decision') === 'inconclusive', `decision stays: ${E('S.result.decision')}`);
+      a.check(/never approve/i.test(W.document.querySelector('#rpFindings').textContent), 'finding states it is advisory');
+      await reloadEngine();
+      return a.done();
+    } },
+  // ---- Privacy & safety
+  { id: 'P01', cat: 'Privacy & safety', name: 'Typed text is never stored', short: 'Saved identities contain statistics only — no words.',
+    explain: 'Types a sentence with a recognisable secret word, enrolls the session, and searches the stored vault for any of the typed words.',
+    verify: 'Pass if none of the typed words appear in storage.',
+    async run() {
+      const a = A(); resetEngine();
+      sim(PERSON_A, 1, 7); typeText('my secret is pineapplehorizon and banana ');
+      W.document.querySelector('#idName').value = 'Privacy'; await E('saveSession()');
+      const raw = W.localStorage.getItem('bf.vault.test') || '';
+      a.check(raw.length > 0, `vault saved (${raw.length} bytes)`);
+      a.check(!/pineapplehorizon|banana|secret/i.test(raw), 'no typed words in storage');
+      return a.done();
+    } },
+  { id: 'P02', cat: 'Privacy & safety', name: 'Tests never touch your real vault', short: 'Test mode writes to a separate storage key.',
+    explain: 'The test bench runs the engine with ?test=1, which stores identities under “bf.vault.test”, leaving your dashboard identities alone.',
+    verify: 'Pass if the engine uses the test key.',
+    run() { const a = A(); a.check(E('VAULT_KEY') === 'bf.vault.test', `storage key: ${E('VAULT_KEY')}`); return a.done(); } },
+  // ---- Dashboard
+  { id: 'U01', cat: 'Dashboard', name: 'Every area has help', short: 'Each panel, report section, tile and status pill has an ⓘ explanation.',
+    explain: 'Counts the help buttons and checks that no panel heading is missing one.',
+    verify: 'Pass if ≥ 30 help buttons exist and no panel lacks one.',
+    run() {
+      const a = A(); const d = W.document;
+      const missing = [...d.querySelectorAll('.card > h2')].filter((h) => !h.querySelector('.help')).map((h) => h.textContent.trim());
+      a.check(d.querySelectorAll('.help').length >= 30, `${d.querySelectorAll('.help').length} help buttons`);
+      a.check(!missing.length, missing.length ? 'missing: ' + missing.join(', ') : 'no panel without help');
+      return a.done();
+    } },
+  { id: 'U02', cat: 'Dashboard', name: 'Tour covers the dashboard', short: 'All guided-tour stops find their area.',
+    explain: 'Each of the 17 tour steps must resolve to a visible element so the spotlight and narration work.',
+    verify: 'Pass if every step resolves.',
+    run() { const a = A(); const miss = E('TOUR_STEPS.filter((s) => !s.el()).map((s) => s.t)'); a.check(E('TOUR_STEPS.length') >= 15, `${E('TOUR_STEPS.length')} steps`); a.check(!miss.length, miss.length ? 'missing: ' + miss.join(', ') : 'all steps resolve'); return a.done(); } },
+  { id: 'U03', cat: 'Dashboard', name: 'No runtime errors', short: 'The engine produced no JavaScript errors during the tests.',
+    explain: 'Test mode records every uncaught error and rejected promise inside the engine.',
+    verify: 'Pass if the error log is empty.',
+    run() { const a = A(); const errs = E('window.__errors || []'); a.check(errs.length === 0, errs.length ? errs.slice(0, 3).join(' | ') : '0 errors'); return a.done(); } },
+];
+
+/** Mock on-device model (tests only): answers the probe, judges words, recommends on adjudication, calls tools. */
+function installMockAI() {
+  const REAL = ['mortgage', 'refinancing', 'paperwork', 'sandwich'];
+  W.eval(`(() => {
+    const REAL = new Set(${JSON.stringify(REAL)});
+    class M { constructor(o) { this.o = o || {}; } async clone() { return new M(this.o); } destroy() {}
+      async prompt(text, o = {}) {
+        const s = o.responseConstraint;
+        if (s && s.properties && s.properties.answer) return '{"answer":5}';
+        if (s && s.properties && s.properties.results) { const t = [...text.matchAll(/^(\\d+): (.+)$/gm)].map((m) => [+m[1], m[2]]); return JSON.stringify({ results: t.map(([i, w]) => ({ i, real: REAL.has(w), language: REAL.has(w) ? 'en' : 'other' })) }); }
+        if (s && s.properties && s.properties.recommendation) return JSON.stringify({ recommendation: 'likely_same_person_step_up', reason: 'Rhythm matches; click force differs.' });
+        if (this.o.tools) for (const tl of this.o.tools.filter((x) => x.name === 'get_session_summary')) await tl.execute({});
+        return 'Mock analysis.';
+      } }
+    window.LanguageModel = { availability: async () => 'available', create: async (o) => new M(o) };
+    AI.base = null; AI.words = null; AI.stub = false; AI.autoRanFor = 'x';
+  })()`);
+}
+
+/* =====================================================================
+ * HANDS-ON SCENARIOS (need a real person / real hardware)
+ * Each has: steps, live checks (progress), diagnosis (what went wrong + how to retry).
+ * ===================================================================== */
+const st = () => E('S');
+const res = () => E('S.result || evaluate()');
+const realWords = () => E(`S.words.filter((w) => w.cls === 'word')`);
+const HUMAN = [
+  { id: 'H01', cat: 'Typing', name: 'Natural typing opens the gate', short: 'Type normally until the evidence gate is fully green.',
+    explain: 'Checks that a real person typing naturally produces enough clean evidence: keystrokes, real words, key-pair timings and a stable rhythm. Uses quick-demo thresholds and keyboard-only mode.',
+    setup() { E('opt.quick = true; opt.kbOnly = true; render(true)'); },
+    steps: ['Click into the typing box in the test bench below.', 'Type the suggested passage (or anything you like) at your normal pace, in full sentences.', 'Keep going until all checks turn green — about one short paragraph.'],
+    progress() { return res().reqs.map((r) => ({ label: r.k, ok: r.done, val: r.text != null ? r.text : `${r.cur}/${r.need}` })); },
+    diagnose() {
+      const r = res(); const T = r.X.text; const out = [];
+      for (const q of r.reqs.filter((x) => !x.done)) {
+        if (/^Keystrokes/.test(q.k)) out.push(['Not enough keystrokes yet', `You have ${q.cur} of ${q.need}. Keep typing — about ${q.need - q.cur} more keys.`]);
+        else if (/Real words/.test(q.k)) out.push(T.gibberish > T.real * 0.3 ? ['Too much of your typing looks like nonsense', `${T.gibberish} words were ignored as nonsense. Type real words and sentences — random letters do not count.`] : ['Not enough real words', 'Type complete words separated by spaces. Very short words (1–2 letters) do not count.']);
+        else if (/Distinct digraphs/.test(q.k)) out.push(['Your text repeats too few letter pairs', 'Type longer, natural sentences with common words (the, and, with, that) — repeated letter pairs are what the engine learns from.']);
+        else if (/Digraph timing/.test(q.k)) out.push(['Too many long pauses', 'Pauses over 1 second break the rhythm samples. Type continuously for a few sentences.']);
+        else if (/stability/.test(q.k)) out.push(['Your rhythm changed between the first and second half', `Drift is ${q.text}. Type at one steady pace — don’t speed up or slow down halfway. Then keep typing a bit more.`]);
+      }
+      return out;
+    } },
+  { id: 'H02', cat: 'Typing', name: 'Fix a typo straight away', short: 'Make a typo, fix it with Backspace before finishing the word.',
+    explain: 'Verifies the “instant typo fix” habit is captured from real typing, including your reaction time (wrong key → Backspace).',
+    setup() {},
+    steps: ['Click the typing box.', 'Type <kbd>tomorow</kbd> (missing an r) — do not press space yet.', 'Press <kbd>Backspace</kbd> twice, type <kbd>row</kbd> so it reads “tomorrow”, then press <kbd>Space</kbd>.'],
+    progress() {
+      const s = st(); const w = s.words.find((x) => x.corrections > 0 && x.cls === 'word');
+      return [{ label: 'A word was typed', ok: s.words.length > 0, val: s.words.length + ' words' }, { label: 'Typo fixed inside a real word', ok: !!w, val: w ? '“' + w.text + '”' : '—' }, { label: 'Reaction time measured', ok: !!(w && w.corrLat.length), val: w && w.corrLat.length ? Math.round(w.corrLat[0]) + ' ms' : '—' }];
+    },
+    diagnose() {
+      const s = st(); const out = [];
+      if (!s.words.length && !s.curWord) out.push(['No typing was seen', 'Click inside the typing box in the test bench first, then type.']);
+      if (s.delayedCorrections > 0 && !s.words.some((w) => w.corrections > 0)) out.push(['You fixed it after finishing the word', 'You pressed Space before Backspace, which counts as a delayed correction. Fix the typo before pressing Space.']);
+      const cw = s.words.find((w) => w.corrections > 0 && w.cls !== 'word');
+      if (cw) out.push(['The corrected word was not recognised as a real word', `“${cw.text}” was classified as ${cw.cls}. Use a real word, e.g. tomorrow.`]);
+      if (s.words.length && !s.words.some((w) => w.corrections > 0) && !s.delayedCorrections) out.push(['No Backspace inside a word', 'Make a deliberate mistake, then press Backspace before you finish the word.']);
+      return out;
+    } },
+  { id: 'H03', cat: 'Typing', name: 'Type with the wrong keyboard language', short: 'Type a Hebrew word with the English layout on — it should be recognised as a slip.',
+    explain: 'Simulates the common mistake of forgetting to switch the keyboard language. The engine maps your physical keys to the Hebrew layout and recognises the intended word.',
+    setup() {},
+    steps: ['Make sure your keyboard is set to <b>English</b>.', 'Type <kbd>akuo</kbd> and press <kbd>Space</kbd> — on a Hebrew layout those keys spell שלום.', 'Optional: delete it, switch to Hebrew and type שלום (the slip is then marked “fixed”).'],
+    progress() { const sl = st().slips; return [{ label: 'Layout slip detected', ok: sl.length > 0, val: sl.length ? `${sl[0].typed} → ${sl[0].intended}` : '—' }]; },
+    diagnose() {
+      const s = st(); const out = []; const last = s.words[s.words.length - 1];
+      if (!s.words.length) out.push(['No typing was seen', 'Click inside the typing box first.']);
+      else if (last && last.script === 'hebrew') out.push(['Your Hebrew layout was already active', 'The word was typed correctly in Hebrew, so there was no slip. Switch the keyboard to English and type akuo.']);
+      else if (last) out.push([`“${last.text}” did not map to a known word`, `On the Hebrew layout your keys spell “${E(`(${JSON.stringify(last.codes)}).map((c) => LAYOUTS.hebrew[c] || '?').join('')`)}”. Type exactly a-k-u-o, then Space.`]);
+      return out;
+    } },
+  { id: 'H04', cat: 'Language', name: 'Switch language mid-session', short: 'Type a few sentences in one language, then in another.',
+    explain: 'Verifies the language timeline and the “language switch” finding with real typing. Works with any two of: English, Hebrew, Spanish, French, German, Italian, Russian, Arabic.',
+    setup() {},
+    steps: ['Type at least 6 words in your first language (e.g. English).', 'Switch your keyboard (or just change language, e.g. Spanish) and type at least 6 more words.', 'Wait a second after the last word.'],
+    progress() { const la = E('languageAnalysis(S.words)'); return [{ label: 'First language confirmed', ok: la.segs.length >= 1, val: la.segs[0] ? E(`LANGS[${JSON.stringify(la.segs[0].lang)}].name`) : '—' }, { label: 'Switch detected', ok: la.switches.length >= 1, val: la.switches.map((x) => x.from + '→' + x.to).join(', ') || '—' }]; },
+    diagnose() {
+      const la = E('languageAnalysis(S.words)'); const real = realWords(); const out = [];
+      if (real.length < 4) out.push(['Too few real words', 'Type at least 6 complete words per language.']);
+      else if (la.segs.length === 1) out.push(['Only one language was confirmed', `Everything was read as ${E(`LANGS[${JSON.stringify(la.current)}].name`)}. Type at least 3 words in a row in the second language — a single foreign word is not a switch.`]);
+      const gib = E(`S.words.filter((w) => w.cls === 'gibberish').length`);
+      if (gib > 2) out.push(['Some words were read as nonsense', 'If you switched language without switching the keyboard layout, words come out wrong. Check the layout, or pick a Latin-script language pair (e.g. English → Spanish).']);
+      return out;
+    } },
+  { id: 'H05', cat: 'Language', name: 'Mash the keyboard', short: 'Type nonsense on purpose — it must be ignored and reported.',
+    explain: 'Simulates someone trying to fool the detector with random typing. The nonsense must not count as evidence and must be reported (red if it is over 30% of words).',
+    setup() {},
+    steps: ['Type a short real sentence.', 'Then mash random keys in short bursts separated by <kbd>Space</kbd>, e.g. “sdkfj lskdj qpwoe”.', 'Do at least 5 bursts.'],
+    progress() { const T = res().X.text; return [{ label: '5+ nonsense words detected', ok: T.gibberish >= 5, val: T.gibberish }, { label: 'Their keystrokes are excluded', ok: T.excludedKeys > 0, val: T.excludedKeys + ' keys' }]; },
+    diagnose() {
+      const s = st(); const out = []; const T = res().X.text;
+      if (!s.words.length) out.push(['No typing was seen', 'Click inside the typing box first.']);
+      if (T.gibberish < 5 && s.words.some((w) => [...w.text].length > 15)) out.push(['Your mashing ran together into one long word', 'Press Space between bursts so each burst is a separate “word”.']);
+      if (T.gibberish < 5 && T.real > T.gibberish) out.push(['Your bursts looked like real words', 'Use clearly random letters (mostly consonants, adjacent keys) — e.g. “sdkfj”, “xcvbn”.']);
+      return out;
+    } },
+  { id: 'H06', cat: 'Trackpad', name: 'Click the target with the trackpad', short: 'Hit the moving target 12 times.',
+    explain: 'Captures click duration, the pause before clicking and pointer movement (speed, straightness, curvature) from real hand movement.',
+    setup() {},
+    steps: ['Use your trackpad (or mouse).', 'Click the purple target in the test bench 12 times — it moves after each hit.'],
+    progress() { const r = res(); return [{ label: '12 clicks', ok: r.X.counts.clicks >= 12, val: r.X.counts.clicks }, { label: 'Pointer movements captured', ok: r.X.counts.strokes >= 10, val: r.X.counts.strokes }, { label: 'Pause-before-click measured', ok: !!r.X.F.preClick, val: r.X.F.preClick ? Math.round(r.X.F.preClick.raw) + ' ms' : '—' }]; },
+    diagnose() {
+      const r = res(); const out = [];
+      if (!r.X.counts.clicks) out.push(['No clicks were seen', 'Click inside the dark target area of the test bench (scroll it into view if needed).']);
+      else if (r.X.counts.strokes < 10) out.push(['Too little pointer movement', 'Move the pointer across the area between clicks instead of clicking in place.']);
+      if (r.X.counts.clicks && !r.X.F.preClick) out.push(['Clicks happened while moving', 'Pause briefly on the target before clicking — that pause is a measured habit.']);
+      return out;
+    } },
+  { id: 'H07', cat: 'Trackpad', name: 'Force Touch pressure (Safari)', short: 'Click 8 times; pressure curves are captured.',
+    explain: 'Only Safari on macOS exposes Force Touch pressure. Verifies peak force, ramp, hold force and release are measured per click.',
+    requires: () => (isSafari ? null : 'Needs Safari on macOS with a Force Touch trackpad. Open this test page in Safari.'),
+    setup() {},
+    steps: ['Open this page in <b>Safari</b> on a Mac with a Force Touch trackpad.', 'Click the target in the test bench 8 times with a normal click.'],
+    progress() { const r = res(); const s = st(); return [{ label: 'Pressure events received', ok: s.forceSeen, val: s.forceSeen ? 'yes' : 'no' }, { label: 'Peak force measured', ok: !!r.X.F.forcePeak, val: r.X.F.forcePeak ? r.X.F.forcePeak.raw.toFixed(2) : '—' }, { label: 'Hold force measured', ok: !!r.X.F.forceHold, val: r.X.F.forceHold ? r.X.F.forceHold.raw.toFixed(2) : '—' }]; },
+    diagnose() {
+      const s = st(); const out = [];
+      if (!isSafari) out.push(['This browser does not expose trackpad pressure', 'Open tests.html in Safari on macOS.']);
+      else if (!s.forceSeen && s.clicks.length) out.push(['Clicks arrived without pressure data', 'You may be using a mouse or a trackpad without Force Touch. In System Settings › Trackpad, check that “Force Click and haptic feedback” is on.']);
+      else if (s.clicks.length < 5) out.push(['Not enough clicks', 'Click the target at least 8 times.']);
+      return out;
+    } },
+  { id: 'H08', cat: 'Trackpad', name: 'Deep press (force click)', short: 'Press harder until you feel the second click.',
+    explain: 'A force click crosses a second pressure threshold. How often you do it is a habit the ID uses (Safari only).',
+    requires: () => (isSafari ? null : 'Needs Safari on macOS with a Force Touch trackpad.'),
+    setup() {},
+    steps: ['In Safari, press on the target area and keep pressing harder until you feel a second, deeper click.', 'Do it twice.'],
+    progress() { const s = st(); return [{ label: 'Deep presses detected', ok: s.deepPresses >= 2, val: s.deepPresses }]; },
+    diagnose() { const s = st(); const out = []; if (!isSafari) out.push(['Not Safari', 'Open this page in Safari on macOS.']); else if (!s.forceSeen) out.push(['No pressure data', 'Use the built-in Force Touch trackpad and enable “Force Click and haptic feedback” in System Settings › Trackpad.']); else out.push(['Press was not hard enough', 'Press firmly until you feel the second haptic “click”. A light click only reaches the first level.']); return out; } },
+  { id: 'H09', cat: 'Gestures', name: 'Two-finger scroll flicks', short: 'Flick-scroll 5 times on the gesture pad.',
+    explain: 'Captures each scroll gesture’s finger phase and momentum glide: duration, flick strength, momentum decay and diagonal drift.',
+    setup() {},
+    steps: ['Scroll down to the gesture pad in the test bench.', 'Put two fingers on the pad, flick up or down and let go — 5 times, with a short pause between flicks.'],
+    progress() { const r = res(); return [{ label: '5 scroll gestures', ok: r.X.gestures.length >= 5, val: r.X.gestures.length }, { label: 'Momentum decay measured', ok: !!r.X.F.scrollDecay, val: r.X.F.scrollDecay ? r.X.F.scrollDecay.raw.toFixed(3) : '—' }]; },
+    diagnose() {
+      const s = st(); const out = []; const w = s.wheel;
+      if (!w.length) out.push(['No scrolling was seen', 'Scroll with two fingers while the pointer is over the gesture pad.']);
+      else if (w.filter((x) => x.frac).length / w.length < 0.3) out.push(['This looks like a mouse wheel', 'Mouse wheels scroll in fixed steps with no momentum. Use the trackpad.']);
+      else out.push(['The flicks were too short or ran together', 'Flick quickly and lift your fingers, then wait about half a second before the next flick so each glide ends.']);
+      return out;
+    } },
+  { id: 'H10', cat: 'Gestures', name: 'Pinch to zoom', short: 'Pinch in and out 3 times on the pad.',
+    explain: 'Captures pinch speed (and rotation in Safari). On the pad the page itself does not zoom.',
+    setup() {},
+    steps: ['Over the gesture pad, pinch two fingers apart, then together.', 'Repeat 3 times.'],
+    progress() { const s = st(); return [{ label: '3 pinches', ok: s.pinches.length >= 3, val: s.pinches.length }, { label: 'Rotation captured (Safari)', ok: !isSafari || s.safariPinches.length > 0, val: isSafari ? s.safariPinches.length : 'n/a in this browser' }]; },
+    diagnose() { const s = st(); const out = []; if (!s.pinches.length) out.push(['No pinch was seen', 'Keep the pointer over the gesture pad while pinching. If nothing happens, check System Settings › Trackpad › Scroll & Zoom › “Zoom in or out” is on.']); else out.push(['Pinches were too small', 'Make wider pinches and pause between them.']); return out; } },
+  { id: 'H11', cat: 'Gestures', name: 'Two-finger tap', short: 'Tap the pad with two fingers twice.',
+    explain: 'A two-finger tap/click is a secondary click; how often you use it is part of the ID. Ctrl+click is counted separately.',
+    setup() {},
+    steps: ['Over the gesture pad, tap (or click) with two fingers.', 'Do it twice. Do not hold Ctrl.'],
+    progress() { const s = st(); const n = s.ctxClicks.filter((c) => !c.ctrl).length; return [{ label: '2 two-finger clicks', ok: n >= 2, val: n }]; },
+    diagnose() { const s = st(); const out = []; if (s.ctxClicks.some((c) => c.ctrl)) out.push(['Ctrl+click was used', 'Release Ctrl and click with two fingers instead.']); if (!s.ctxClicks.length) out.push(['No secondary click seen', 'Enable System Settings › Trackpad › Secondary click › “Click or Tap with Two Fingers”.']); return out; } },
+  { id: 'H12', cat: 'Recognition', name: 'Enroll, then be recognised', short: 'Phase 1: create “TestUser”. Phase 2: type again and be recognised.',
+    explain: 'The end-to-end promise: the same person gets the same ID in a second session. Uses quick thresholds and keyboard-only mode so it takes a couple of minutes.',
+    setup() { E('opt.quick = true; opt.kbOnly = true; vault = vault.filter((v) => v.name !== "TestUser"); saveVault(); render(true)'); HUMAN_STATE.phase = 1; },
+    steps: ['<b>Phase 1:</b> type naturally until the gate opens — the session is saved automatically as “TestUser”.', '<b>Phase 2:</b> the bench starts a fresh session. Type again at your normal pace.', 'Pass when the card says “Recognized: TestUser”.'],
+    progress() {
+      const r = res();
+      if (HUMAN_STATE.phase === 1 && r.ready && !HUMAN_STATE.saving) {
+        HUMAN_STATE.saving = true; W.document.querySelector('#idName').value = 'TestUser';
+        E('saveSession()').then(() => { E('newSession(); render(true)'); HUMAN_STATE.phase = 2; HUMAN_STATE.saving = false; });
+      }
+      const tu = E('vault.find((v) => v.name === "TestUser")');
+      const rec = HUMAN_STATE.phase === 2 && r.decision === 'match' && r.best && r.best.profile.name === 'TestUser';
+      return [{ label: 'Phase 1: TestUser enrolled', ok: !!tu, val: tu ? tu.id : '—' }, { label: 'Phase 2: evidence gate open', ok: HUMAN_STATE.phase === 2 && r.ready, val: HUMAN_STATE.phase === 2 ? r.reqs.filter((q) => q.done).length + '/' + r.reqs.length : 'after phase 1' }, { label: 'Recognized as TestUser (≥95%)', ok: rec, val: HUMAN_STATE.phase === 2 && r.best ? (r.best.posterior * 100).toFixed(1) + '%' : '—' }];
+    },
+    diagnose() {
+      const r = res(); const out = [];
+      if (HUMAN_STATE.phase === 1) return HUMAN.find((h) => h.id === 'H01').diagnose();
+      if (!r.ready) return HUMAN.find((h) => h.id === 'H01').diagnose();
+      if (r.decision === 'match') return out;
+      const b = r.best; if (!b) return [['No template to compare against', 'Phase 1 did not save. Restart the test.']];
+      const ADV = { latencyDD: ['typed slower', 'typed faster'], latencyUU: ['typed slower', 'typed faster'], dwell: ['held keys longer', 'held keys shorter'], flightUD: ['left longer gaps between keys', 'left shorter gaps between keys'], rollover: ['overlapped keys more', 'overlapped keys less'], backspaceRate: ['corrected more', 'corrected less'] };
+      const off = b.rows.filter((x) => x.status === 'deviation' || x.status === 'drift').sort((x, y) => Math.abs(y.z) - Math.abs(x.z)).slice(0, 3);
+      out.push([r.gateBlocked ? 'Your key-pair rhythm differed from phase 1' : `Only ${(b.posterior * 100).toFixed(1)}% — below the 95% bar`, 'Type the same kind of text as in phase 1, at your normal pace and posture, and keep going: more data narrows the estimate.']);
+      for (const x of off) { const adv = ADV[x.id]; out.push([`${x.f.label} differs (z = ${x.z.toFixed(1)})`, adv ? `Compared with phase 1 you ${x.z > 0 ? adv[0] : adv[1]}. Relax and type as you did before.` : 'Try to type and click as you did in phase 1.']); }
+      return out;
+    } },
+  { id: 'H13', cat: 'Recognition', name: 'A different person is not accepted', short: 'Ask a colleague to type — they must NOT be recognised as TestUser.',
+    explain: 'The impostor check. Requires “Enroll, then be recognised” to have created TestUser first.',
+    requires: () => (E('vault.some((v) => v.name === "TestUser")') ? null : 'Run “Enroll, then be recognised” first to create TestUser.'),
+    setup() { E('opt.quick = true; opt.kbOnly = true; render(true)'); },
+    steps: ['Hand the keyboard to someone else.', 'They type naturally until the gate opens.', 'Pass when the result is “New identity” or “Inconclusive” — anything except TestUser.'],
+    progress() { const r = res(); const acc = r.decision === 'match' && r.best && r.best.profile.name === 'TestUser'; return [{ label: 'Evidence gate open', ok: r.ready, val: r.reqs.filter((q) => q.done).length + '/' + r.reqs.length }, { label: 'Not accepted as TestUser', ok: r.ready && !acc, val: r.ready ? r.decision : '—' }]; },
+    diagnose() {
+      const r = res(); if (!r.ready) return HUMAN.find((h) => h.id === 'H01').diagnose();
+      if (r.decision === 'match') { const sim2 = r.best.rows.filter((x) => x.status === 'match').map((x) => x.f.label).slice(0, 5); return [['False acceptance — the second person was matched to TestUser', `This is a real failure worth recording. Very similar: ${sim2.join(', ')}. Try a longer sample (untick Quick thresholds) and add trackpad clicks (untick Keyboard-only).`]]; }
+      return [];
+    } },
+  { id: 'H14', cat: 'On-device AI', name: 'Real Gemini Nano', short: 'Start the on-device model and pass the probe.',
+    explain: 'Verifies the Prompt API is genuinely available (not a stub) in this browser, so AI word review and adjudication can run.',
+    setup() { E('aiCheck()'); },
+    steps: ['Use desktop Google Chrome with on-device AI available.', 'Click once inside the test bench (this starts the model; the first time it downloads several GB).', 'Wait until the check turns green.'],
+    progress() { const ai = E('({ api: "LanguageModel" in self, base: !!AI.base, words: !!AI.words, stub: !!AI.stub, pill: document.querySelector("#pAi").innerText })'); return [{ label: 'Prompt API present', ok: ai.api, val: ai.api ? 'yes' : 'no' }, { label: 'Real model (probe passed)', ok: ai.base && !ai.stub, val: ai.pill.replace('On-device AI: ', '') }, { label: 'Word-review session ready', ok: ai.words, val: ai.words ? 'yes' : '—' }]; },
+    diagnose() {
+      const ai = E('({ api: "LanguageModel" in self, stub: !!AI.stub, pill: document.querySelector("#pAi").innerText })'); const out = [];
+      if (!ai.api) out.push(['This browser has no Prompt API', 'Use desktop Google Chrome (recent version). Check chrome://on-device-internals for model status.']);
+      else if (ai.stub) out.push(['The API is a stub here', 'This browser exposes the API without a real model (e.g. some Chromium builds). Open the page in Google Chrome.']);
+      else if (/downloading/i.test(ai.pill)) out.push(['The model is still downloading', 'Leave the tab open; progress is shown in the dashboard header. It needs an unmetered connection and ~22 GB free disk.']);
+      else out.push(['The model did not start', 'Click inside the test bench to give the required user gesture, then wait. See chrome://on-device-internals for details.']);
+      return out;
+    } },
+];
+const HUMAN_STATE = { active: null, timer: null, phase: 1, startedAt: 0, saving: false };
+
+/* =====================================================================
+ * UI
+ * ===================================================================== */
+const ALL = [...AUTO.map((t) => ({ ...t, type: 'auto' })), ...HUMAN.map((t) => ({ ...t, type: 'human' }))];
+const RESULTS_KEY = 'bf.testResults.v1';
+let results = {}; try { results = JSON.parse(localStorage.getItem(RESULTS_KEY)) || {}; } catch {}
+const saveResults = () => { try { localStorage.setItem(RESULTS_KEY, JSON.stringify(results)); } catch {} };
+const filt = { type: 'all', cat: 'all', status: 'all' };
+
+function statusOf(t) {
+  if (t.requires) { const why = W && t.requires(); if (why && !(results[t.id] && results[t.id].status === 'pass')) return { status: 'skip', why }; }
+  return results[t.id] || { status: 'todo' };
+}
+function renderFilters() {
+  const cats = [...new Set(ALL.map((t) => t.cat))];
+  const chip = (k, v, label) => `<button class="fchip ${filt[k] === v ? 'on' : ''}" data-k="${k}" data-v="${esc(v)}">${label}</button>`;
+  $('#filters').innerHTML = [chip('type', 'all', 'All'), chip('type', 'auto', '🤖 Automated'), chip('type', 'human', '🧑 Hands-on'), '<span class="sep"></span>', chip('status', 'all', 'Any status'), chip('status', 'fail', '✕ Failed'), chip('status', 'todo', '○ Not run'), '<span class="sep"></span>', chip('cat', 'all', 'All areas'), ...cats.map((c) => chip('cat', c, esc(c)))].join('');
+}
+$('#filters').addEventListener('click', (e) => { const b = e.target.closest('.fchip'); if (!b) return; filt[b.dataset.k] = b.dataset.v; renderFilters(); renderList(); });
+
+function renderList() {
+  const vis = ALL.filter((t) => (filt.type === 'all' || t.type === filt.type) && (filt.cat === 'all' || t.cat === filt.cat) && (filt.status === 'all' || statusOf(t).status === filt.status));
+  const cats = [...new Set(vis.map((t) => t.cat))];
+  $('#list').innerHTML = cats.length ? cats.map((c) => {
+    const ts = vis.filter((t) => t.cat === c);
+    return `<section class="cat"><h2>${esc(c)} <span class="cnt">${ts.filter((t) => statusOf(t).status === 'pass').length}/${ts.length}</span></h2><div class="tests">${ts.map(testCard).join('')}</div></section>`;
+  }).join('') : '<div class="card empty">No scenarios match these filters.</div>';
+  renderSummary();
+}
+function testCard(t) {
+  const r = statusOf(t); const active = HUMAN_STATE.active === t.id;
+  const badge = { pass: '<span class="chip good">✓ passed</span>', fail: '<span class="chip bad">✕ failed</span>', running: '<span class="chip run"><span class="spinner"></span> running</span>', skip: '<span class="chip warn">⤼ skipped</span>', todo: '<span class="chip">○ not run</span>' }[active ? 'running' : r.status] || '';
+  const lines = (r.lines || []).map((l) => `<div class="ln ${l.k}"><span class="m">${l.k === 'ok' ? '✓' : l.k === 'no' ? '✕' : '•'}</span><span>${esc(l.msg)}</span></div>`).join('');
+  const btn = t.type === 'auto'
+    ? `<button data-run="${t.id}" ${r.status === 'running' ? 'disabled' : ''}>▶ Run</button>`
+    : `<button class="${active ? '' : 'primary'}" data-start="${t.id}" ${r.status === 'skip' ? 'disabled' : ''}>${active ? '■ Stop' : '▶ Start'}</button>`;
+  return `<article class="test ${active ? 'active' : r.status}" id="t-${t.id}">
+    <div class="t-head"><div class="t-name">${esc(t.name)}</div><button type="button" class="help" data-help="${t.id}" aria-label="About: ${esc(t.name)}">i</button></div>
+    <div class="t-short">${esc(t.short)}</div>
+    <div class="t-meta">${t.type === 'auto' ? '<span class="chip auto">🤖 Automated</span>' : '<span class="chip human">🧑 Hands-on</span>'}<span class="chip mono">${t.id}</span>${badge}</div>
+    ${r.status === 'skip' && r.why ? `<div class="t-short" style="color:var(--warn)">${esc(r.why)}</div>` : ''}
+    <div class="t-res ${lines ? 'show' : ''}">${lines}</div>
+    <div class="t-actions">${btn}${r.ms ? `<span class="dur">${r.ms < 1000 ? r.ms + ' ms' : (r.ms / 1000).toFixed(1) + ' s'}</span>` : ''}</div>
+  </article>`;
+}
+function renderSummary() {
+  const st2 = ALL.map((t) => statusOf(t).status);
+  const n = ALL.length, p = st2.filter((x) => x === 'pass').length, f = st2.filter((x) => x === 'fail').length, sk = st2.filter((x) => x === 'skip').length, todo = n - p - f - sk;
+  $('#sTotal').textContent = n; $('#sTotalD').textContent = `${AUTO.length} automated · ${HUMAN.length} hands-on`;
+  $('#sPass').textContent = p; $('#sFail').textContent = f; $('#sSkip').textContent = sk; $('#sTodo').textContent = todo;
+  const C = 2 * Math.PI * 50; const ran = p + f;
+  $('#ringPass').setAttribute('stroke-dasharray', `${(p / n) * C} ${C}`);
+  $('#ringFail').setAttribute('stroke-dasharray', `${(f / n) * C} ${C}`); $('#ringFail').setAttribute('stroke-dashoffset', -(p / n) * C);
+  $('#ringFail').style.opacity = f ? 1 : 0; $('#ringPass').style.opacity = p ? 1 : 0; // round caps would draw a dot at zero length
+  $('#ringPct').textContent = ran ? Math.round((p / ran) * 100) + '%' : '—';
+}
+
+/* ---------------- running automated tests ---------------- */
+let busy = false;
+async function runAuto(t) {
+  results[t.id] = { status: 'running' }; renderList();
+  const t0 = performance.now(); let out;
+  try { out = await t.run(); } catch (e) { out = { pass: false, lines: [{ k: 'no', msg: 'Error: ' + (e && e.message || e) }] }; }
+  results[t.id] = { status: out.pass ? 'pass' : 'fail', lines: out.lines, ms: Math.round(performance.now() - t0), at: new Date().toISOString() };
+  saveResults(); renderList();
+  return out.pass;
+}
+$('#list').addEventListener('click', async (e) => {
+  const r = e.target.closest('[data-run]'); const s = e.target.closest('[data-start]');
+  if (r && !busy) { busy = true; stopHuman(); await runAuto(AUTO.find((t) => t.id === r.dataset.run)); resetEngine(); busy = false; }
+  if (s) { const id = s.dataset.start; HUMAN_STATE.active === id ? stopHuman() : startHuman(HUMAN.find((t) => t.id === id)); }
+});
+$('#btnRunAll').onclick = async () => {
+  if (busy) return; busy = true; stopHuman();
+  const b = $('#btnRunAll'); b.disabled = true;
+  for (const [i, t] of AUTO.entries()) { b.textContent = `Running ${i + 1}/${AUTO.length}…`; await runAuto(t); await sleep(30); }
+  resetEngine(); b.disabled = false; b.textContent = '▶ Run all automated'; busy = false;
+};
+$('#btnReset').onclick = () => { results = {}; saveResults(); stopHuman(); renderList(); };
+$('#btnCopy').onclick = async () => {
+  const lines = [`Behavioral ID — Test report (${new Date().toLocaleString()})`, navigator.userAgent, ''];
+  for (const t of ALL) { const r = statusOf(t); lines.push(`[${r.status.toUpperCase()}] ${t.id} ${t.name}`); (r.lines || []).forEach((l) => lines.push(`    ${l.k === 'ok' ? '✓' : l.k === 'no' ? '✕' : '•'} ${l.msg}`)); if (r.why) lines.push('    ' + r.why); }
+  try { await navigator.clipboard.writeText(lines.join('\n')); $('#btnCopy').textContent = '✓ Copied'; } catch { $('#btnCopy').textContent = 'Copy failed'; }
+  setTimeout(() => { $('#btnCopy').textContent = '⧉ Copy report'; }, 1500);
+};
+
+/* ---------------- hands-on tests ---------------- */
+function startHuman(t) {
+  stopHuman(); if (busy) return;
+  resetEngine(); HUMAN_STATE.active = t.id; HUMAN_STATE.phase = 1; HUMAN_STATE.startedAt = Date.now();
+  t.setup && t.setup();
+  results[t.id] = { status: 'running' };
+  renderGuide(t, false); renderList();
+  try { W.document.querySelector('#typing').focus(); } catch {}
+  frame.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  HUMAN_STATE.timer = setInterval(() => tickHuman(t), 400);
+}
+function stopHuman() {
+  clearInterval(HUMAN_STATE.timer); const id = HUMAN_STATE.active; HUMAN_STATE.active = null;
+  if (id && results[id] && results[id].status === 'running') { delete results[id]; saveResults(); }
+  $('#guideEmpty').style.display = ''; $('#guideBody').style.display = 'none';
+  if (id) renderList();
+}
+function tickHuman(t) {
+  if (!W) return;
+  let checks; try { checks = t.progress(); } catch (e) { checks = [{ label: 'Waiting for the engine…', ok: false, val: '' }]; }
+  renderChecks(checks);
+  if (checks.every((c) => c.ok)) {
+    clearInterval(HUMAN_STATE.timer);
+    results[t.id] = { status: 'pass', lines: checks.map((c) => ({ k: 'ok', msg: `${c.label}: ${c.val}` })), ms: Date.now() - HUMAN_STATE.startedAt, at: new Date().toISOString() };
+    saveResults(); HUMAN_STATE.active = null; renderList();
+    $('#gDiag').innerHTML = `<div class="diag ok"><h4>✓ Passed</h4><div class="item">Everything was reproduced. Result saved.</div></div>`;
+    $('#gBtns').innerHTML = `<button data-again="${t.id}">↻ Run again</button>`;
+  }
+}
+function renderGuide(t) {
+  $('#guideEmpty').style.display = 'none'; const g = $('#guideBody'); g.style.display = '';
+  g.innerHTML = `<div class="chip human">🧑 Hands-on · ${esc(t.id)}</div>
+    <div class="g-title">${esc(t.name)}</div>
+    <div class="t-short">${esc(t.explain)}</div>
+    <ol>${t.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+    <h3>Live checks</h3><div class="checks" id="gChecks"></div>
+    <div id="gDiag"></div>
+    <div class="g-btns" id="gBtns"><button class="primary" data-done="${t.id}">I’m done — check it</button><button data-restart="${t.id}">↺ Restart</button><button data-stop="1">✕ Cancel</button></div>`;
+}
+function renderChecks(checks) {
+  const el = $('#gChecks'); if (!el) return;
+  el.innerHTML = checks.map((c) => `<div class="check ${c.ok ? 'ok' : ''}"><span class="ic">${c.ok ? '✓' : ''}</span><span>${esc(c.label)}</span><span class="val">${esc(String(c.val))}</span></div>`).join('');
+}
+$('#guide').addEventListener('click', (e) => {
+  const d = e.target.closest('[data-done]'), r = e.target.closest('[data-restart]'), s = e.target.closest('[data-stop]'), a = e.target.closest('[data-again]');
+  if (s) stopHuman();
+  if (r) startHuman(HUMAN.find((t) => t.id === r.dataset.restart));
+  if (a) startHuman(HUMAN.find((t) => t.id === a.dataset.again));
+  if (d) {
+    const t = HUMAN.find((x) => x.id === d.dataset.done); const checks = t.progress();
+    if (checks.every((c) => c.ok)) return tickHuman(t);
+    let items = []; try { items = t.diagnose() || []; } catch (err) { items = [['Could not analyse the attempt', String(err.message || err)]]; }
+    if (!items.length) items = [['Not reproduced yet', 'Follow the steps above once more, a little more slowly. The live checks show what is still missing.']];
+    $('#gDiag').innerHTML = `<div class="diag"><h4>⚠ Not reproduced yet — here is what went wrong</h4>${items.map(([p, f]) => `<div class="item"><b>${esc(p)}</b><div class="fix">${esc(f)}</div></div>`).join('')}</div>`;
+    results[t.id] = { status: 'fail', lines: [...checks.map((c) => ({ k: c.ok ? 'ok' : 'no', msg: `${c.label}: ${c.val}` })), ...items.map(([p]) => ({ k: 'inf', msg: p }))], ms: Date.now() - HUMAN_STATE.startedAt, at: new Date().toISOString() };
+    saveResults(); renderList();
+    // Keep the attempt running so the user can continue and still pass.
+    results[t.id].status = 'fail';
+  }
+});
+
+/* ---------------- help popovers ---------------- */
+const pop = $('#helpPop'); let helpFor = null;
+function showHelp(btn) {
+  const t = ALL.find((x) => x.id === btn.dataset.help); if (!t) return;
+  helpFor = btn;
+  pop.innerHTML = `<h5>${esc(t.name)}</h5><div>${esc(t.explain)}</div>${t.verify ? `<div class="sec"><b>How it is verified</b>${esc(t.verify)}</div>` : ''}${t.steps ? `<div class="sec"><b>What you will do</b>${t.steps.map((s) => s.replace(/<[^>]+>/g, '')).map(esc).join(' ')}</div>` : ''}`;
+  const r = btn.getBoundingClientRect(); const pw = pop.offsetWidth, ph = pop.offsetHeight; const cx = r.left + r.width / 2;
+  const left = Math.min(Math.max(cx - pw / 2, 16), innerWidth - pw - 16); const above = r.bottom + 12 + ph > innerHeight - 8 && r.top - ph - 12 > 8;
+  pop.classList.toggle('above', above); pop.style.left = left + 'px'; pop.style.top = (above ? r.top - ph - 12 : r.bottom + 12) + 'px';
+  pop.style.setProperty('--ax', Math.min(Math.max(cx - left, 18), pw - 18) + 'px'); pop.classList.add('show');
+}
+const hideHelp = () => { pop.classList.remove('show'); helpFor = null; };
+document.addEventListener('mouseover', (e) => { const b = e.target.closest && e.target.closest('.help'); if (b) showHelp(b); else if (helpFor) hideHelp(); });
+document.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('help')) showHelp(e.target); });
+document.addEventListener('focusout', (e) => { if (e.target.classList && e.target.classList.contains('help')) hideHelp(); });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.help'); if (b) { helpFor === b ? hideHelp() : showHelp(b); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideHelp(); });
+window.addEventListener('scroll', hideHelp, { passive: true });
+
+/* =====================================================================
+ * CALIBRATION — collect real sessions, measure true accuracy, fit the model.
+ * ===================================================================== */
+const CAL_DATA_KEY = 'bf.calib.data.v1';
+let calData = []; try { calData = JSON.parse(localStorage.getItem(CAL_DATA_KEY)) || []; } catch {}
+const saveCal = () => { try { localStorage.setItem(CAL_DATA_KEY, JSON.stringify(calData)); } catch (e) { alert('Storage full — export and clear some samples.'); } };
+const meanA = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : NaN);
+const sdA = (a) => { if (a.length < 2) return 0; const m = meanA(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const TARGET = { people: 30, repeat: 30, sessions: 90, multi: 10 };
+
+/* ---------- tabs ---------- */
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === b));
+  const cal = b.dataset.tab === 'cal';
+  stopHuman(); stopRec();
+  ['.summary', '#filters', '#list'].forEach((sel) => { $(sel).style.display = cal ? 'none' : ''; });
+  $('#calib').style.display = cal ? '' : 'none';
+  if (cal) renderDataset();
+});
+
+/* ---------- recording ---------- */
+const REC = { timer: null, saved: false };
+function stopRec() { clearInterval(REC.timer); REC.timer = null; $('#cStop').disabled = true; $('#cSave').disabled = true; $('#cStart').disabled = false; }
+$('#cStart').onclick = () => {
+  const part = $('#cPart').value.trim(), dev = $('#cDev').value.trim();
+  if (!part) { $('#cPart').focus(); $('#cMsg').innerHTML = `<div class="warnbox">Enter a participant code first (e.g. P01).</div>`; return; }
+  if (!dev) { $('#cDev').focus(); $('#cMsg').innerHTML = `<div class="warnbox">Pick or type the device being used.</div>`; return; }
+  stopHuman(); resetEngine();
+  E(`opt.quick = ${$('#cQuick').checked}; opt.kbOnly = ${!$('#cClicks').checked}; render(true)`);
+  REC.saved = false; $('#cMsg').innerHTML = `<div class="diag ok"><h4>● Recording ${esc(part)} · ${esc(dev)}</h4><div class="item">Type naturally in the test bench${$('#cClicks').checked ? ' and click the target' : ''} until every check is green.</div></div>`;
+  $('#cStart').disabled = true; $('#cStop').disabled = false;
+  try { W.document.querySelector('#typing').focus(); } catch {}
+  frame.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  REC.timer = setInterval(tickRec, 400);
+};
+$('#cStop').onclick = () => { stopRec(); $('#cMsg').innerHTML = ''; $('#cChecks').innerHTML = ''; };
+function tickRec() {
+  const r = res();
+  $('#cChecks').innerHTML = r.reqs.map((q) => `<div class="check ${q.done ? 'ok' : ''}"><span class="ic">${q.done ? '✓' : ''}</span><span>${esc(q.k)}</span><span class="val">${esc(q.text != null ? q.text : q.cur + '/' + q.need)}</span></div>`).join('');
+  $('#cSave').disabled = !r.ready || REC.saved;
+  if (r.ready && !REC.saved && $('#cAuto').checked) saveSample();
+}
+$('#cSave').onclick = () => saveSample();
+function saveSample() {
+  const r = res(); if (!r.ready) return;
+  const X = JSON.parse(E(`JSON.stringify({ F: S.result.X.F, digraphs: S.result.X.digraphs, hist: S.result.X.hist, langCounts: S.result.X.text.langCounts })`));
+  const part = $('#cPart').value.trim(), dev = $('#cDev').value.trim();
+  calData.push({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), participant: part, device: dev, at: new Date().toISOString(), browser: isSafari ? 'Safari' : /Edg\//.test(navigator.userAgent) ? 'Edge' : /Chrome\//.test(navigator.userAgent) ? 'Chrome' : 'Other', synthetic: false, ...X });
+  saveCal(); REC.saved = true; stopRec();
+  const n = calData.filter((x) => x.participant === part).length;
+  $('#cMsg').innerHTML = `<div class="diag ok"><h4>✓ Saved ${esc(part)} · session ${n}</h4><div class="item">${n < 3 ? `Ask ${esc(part)} for ${3 - n} more session${3 - n > 1 ? 's' : ''}, ideally on another day.` : 'Great — 3+ sessions for this person.'} Change the code for the next person, then press Start.</div></div>`;
+  renderDataset();
+}
+
+/* ---------- dataset ---------- */
+function groupPeople(data) { const g = {}; data.forEach((s) => { (g[s.participant] = g[s.participant] || []).push(s); }); return g; }
+function renderDataset() {
+  const g = groupPeople(calData); const people = Object.keys(g);
+  const repeat = people.filter((p) => g[p].length >= 2).length;
+  const multi = people.filter((p) => new Set(g[p].map((s) => s.device)).size >= 2).length;
+  const meter = (k, v, t, sub) => `<div class="meter ${v >= t ? 'done' : ''}"><div class="mk">${k}</div><div class="mv">${v}<small> / ${t}</small></div><div class="mb"><i style="width:${Math.min(100, (v / t) * 100)}%"></i></div>${sub ? `<div class="t-short" style="font-size:11px;margin-top:4px">${sub}</div>` : ''}</div>`;
+  $('#cMeters').innerHTML = meter('People', people.length, TARGET.people, 'recommended for a trustworthy estimate') + meter('People with 2+ sessions', repeat, TARGET.repeat, 'minimum 2 to run the analysis') + meter('Sessions', calData.length, TARGET.sessions, '≈ 3 per person') + meter('People on 2 devices', multi, TARGET.multi, 'tests device change');
+  $('#cPartList').innerHTML = people.map((p) => `<option>${esc(p)}</option>`).join('');
+  const syn = calData.some((s) => s.synthetic);
+  $('#cTable').innerHTML = people.length ? `<tr><th>Participant</th><th>Sessions</th><th>Devices</th><th>Last</th><th></th></tr>` + people.sort().map((p) => {
+    const ss = g[p]; const devs = [...new Set(ss.map((s) => s.device))];
+    return `<tr><td><b>${esc(p)}</b>${ss.some((s) => s.synthetic) ? ' <span class="chip warn">simulated</span>' : ''}</td><td class="num">${ss.length}</td><td>${devs.map(esc).join(', ')}</td><td>${new Date(ss[ss.length - 1].at).toLocaleDateString()}</td><td><button class="x" data-delp="${esc(p)}">remove</button></td></tr>`;
+  }).join('') + (syn ? `<tr><td colspan="5"><div class="warnbox">This dataset contains <b>simulated</b> people. Results are a demo of the method, not a real accuracy figure.</div></td></tr>` : '') : `<tr><td class="empty">No sessions yet — record the first one above.</td></tr>`;
+}
+$('#cTable').addEventListener('click', (e) => { const b = e.target.closest('[data-delp]'); if (b && confirm(`Remove all sessions of ${b.dataset.delp}?`)) { calData = calData.filter((s) => s.participant !== b.dataset.delp); saveCal(); renderDataset(); } });
+$('#cExport').onclick = () => {
+  const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), samples: calData }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'behavioral-calibration-data.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#cImport').onclick = () => $('#cFile').click();
+$('#cFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); const list = Array.isArray(d) ? d : d.samples || []; const ids = new Set(calData.map((s) => s.id)); let n = 0; list.forEach((s) => { if (s && s.id && s.participant && s.F && !ids.has(s.id)) { calData.push(s); n++; } }); saveCal(); renderDataset(); alert(`Imported ${n} new sample(s).`); }
+  catch (err) { alert('Could not import: ' + err.message); }
+  e.target.value = '';
+};
+$('#cClear').onclick = () => { if (confirm('Delete every calibration sample stored in this browser?')) { calData = []; saveCal(); renderDataset(); $('#cResults').innerHTML = ''; } };
+$('#cDemo').onclick = async () => {
+  const b = $('#cDemo'); b.disabled = true; b.textContent = 'Generating…';
+  // 24 simulated people × 3 sessions, with session-to-session drift; 6 of them also on a second device.
+  const people = randomPeople(24, 9001);
+  const jit = (P, k, seed) => { let s2 = seed; const R = () => { s2 = (s2 * 16807) % 2147483647; return s2 / 2147483647 - 0.5; }; const o = {}; for (const key in P) o[key] = P[key] * (1 + R() * 2 * k); o.shiftL = Math.min(1, Math.max(0, o.shiftL)); return o; };
+  people.forEach((pp, i) => {
+    // Realistic day-to-day drift (±12%) and a bigger shift on a different keyboard/pointer (±25%).
+    const sessions = [{ dev: 'MacBook built-in keyboard + trackpad', drift: 0.12 }, { dev: 'MacBook built-in keyboard + trackpad', drift: 0.12 }, { dev: 'MacBook built-in keyboard + trackpad', drift: 0.12 }];
+    if (i < 6) sessions.push({ dev: 'External keyboard + mouse', drift: 0.25 });
+    sessions.forEach((ss, k) => {
+      E('newSession()'); W.__sim(jit(pp.P, ss.drift, 77 + i * 31 + k * 7), 300 + i * 11 + k, pp.pair);
+      const X = JSON.parse(E(`JSON.stringify({ F: S.result.X.F, digraphs: S.result.X.digraphs, hist: S.result.X.hist, langCounts: S.result.X.text.langCounts })`));
+      calData.push({ id: `sim${i}_${k}_${Date.now().toString(36)}`, participant: `SIM-${String(i + 1).padStart(2, '0')}`, device: ss.dev, at: new Date(Date.now() - (3 - k) * 86400000).toISOString(), browser: 'simulated', synthetic: true, ...X });
+    });
+  });
+  saveCal(); resetEngine(); renderDataset(); b.disabled = false; b.textContent = '🧪 Add simulated demo data';
+};
+
+/* ---------- model fitting ---------- */
+const toX = (s) => ({ F: s.F, digraphs: s.digraphs || {}, hist: s.hist || { dwell: [], flight: [] }, text: { langCounts: s.langCounts || {} } });
+function makeProfile(samples, pid) {
+  if (!samples.length) return null;
+  const p = { id: pid, pid, name: pid, features: {}, digraphs: {}, sessions: 0 };
+  samples.forEach((s) => W.mergeInto(p, toX(s)));
+  return p;
+}
+/** Fit population priors, per-person tolerances, digraph models, and the evidence discount/bias from the given people. */
+function fitCalib(groups, pids) {
+  const feats = E('FEATURES.map((f) => ({ id: f.id, pop: f.pop, tol: f.tol }))');
+  const features = {};
+  for (const f of feats) {
+    const per = pids.map((p) => groups[p].map((s) => s.F[f.id]).filter(Boolean)).filter((a) => a.length);
+    if (per.length < 3) continue;
+    const means = per.map((a) => meanA(a.map((v) => v.x)));
+    let ssw = 0, dof = 0, se2 = 0, nse = 0;
+    per.forEach((a, i) => { if (a.length >= 2) { a.forEach((v) => { ssw += (v.x - means[i]) ** 2; se2 += (v.se || 0) ** 2; nse++; }); dof += a.length - 1; } });
+    const k = means.length, wP = k / (k + 5);
+    const between = sdA(means);
+    const popMu = (1 - wP) * f.pop.mu + wP * meanA(means);
+    let tol = f.tol;
+    if (dof >= 2) { const sw2 = ssw / dof; const net = Math.max(sw2 - se2 / Math.max(nse, 1), sw2 * 0.25); const wT = dof / (dof + 5); tol = Math.sqrt((1 - wT) * f.tol ** 2 + wT * net); }
+    const popSd = Math.sqrt((1 - wP) * f.pop.sd ** 2 + wP * (between ** 2 + tol ** 2));
+    features[f.id] = { mu: popMu, sd: Math.max(popSd, tol * 1.05), tol, between, people: k };
+  }
+  // Digraph rank/agreement models from genuine (own other sessions) vs impostor (other people) pairs.
+  const R = { gen: [], imp: [] }, Aa = { gen: [], imp: [] };
+  const full = Object.fromEntries(pids.map((p) => [p, makeProfile(groups[p], p)]));
+  for (const p of pids) for (const s of groups[p]) {
+    const own = groups[p].length > 1 ? makeProfile(groups[p].filter((x) => x !== s), p) : null;
+    if (own) { const dm = W.digraphMeasures(s.digraphs || {}, own.digraphs); if (dm) { R.gen.push(dm.R); Aa.gen.push(dm.A); } }
+    for (const q of pids) if (q !== p) { const dm = W.digraphMeasures(s.digraphs || {}, full[q].digraphs); if (dm) { R.imp.push(dm.R); Aa.imp.push(dm.A); } }
+  }
+  const digraph = {};
+  const fitD = (o) => (o.gen.length >= 6 && o.imp.length >= 6 ? { gen: [meanA(o.gen), Math.max(0.03, sdA(o.gen))], imp: [meanA(o.imp), Math.max(0.03, sdA(o.imp))] } : null);
+  if (fitD(R)) digraph.digraphR = fitD(R); if (fitD(Aa)) digraph.digraphA = fitD(Aa);
+  // Evidence discount + bias: logistic regression of "same person" on the raw evidence sum (balanced classes).
+  W.setCalib({ features, digraph, discount: 1, bias: 0 }, false);
+  const xs = [], ys = [];
+  for (const p of pids) for (const s of groups[p]) {
+    const own = groups[p].length > 1 ? makeProfile(groups[p].filter((x) => x !== s), p) : null;
+    if (own) { const sc = W.scoreAgainst(toX(s), own); if (sc.evaluated >= 8) { xs.push(sc.total); ys.push(1); } }
+    for (const q of pids) if (q !== p) { const sc = W.scoreAgainst(toX(s), full[q]); if (sc.evaluated >= 8) { xs.push(sc.total); ys.push(0); } }
+  }
+  let a = 0.6, b = 0;
+  const nPos = ys.filter((y) => y).length, nNeg = ys.length - nPos;
+  if (nPos >= 4 && nNeg >= 4) {
+    const w = ys.map((y) => (y ? 0.5 / nPos : 0.5 / nNeg));
+    for (let it = 0; it < 60; it++) {
+      // Ridge prior toward the built-in values (discount 0.6, bias 0): keeps the fit finite when people separate perfectly.
+      const lam = 0.01;
+      let ga = lam * (a - 0.6), gb = lam * b, haa = lam, hab = 0, hbb = lam;
+      xs.forEach((x, i) => { const pz = 1 / (1 + Math.exp(-(a * x + b))); const r = (pz - ys[i]) * w[i]; ga += r * x; gb += r; const v = pz * (1 - pz) * w[i]; haa += v * x * x; hab += v * x; hbb += v; });
+      const det = haa * hbb - hab * hab; if (Math.abs(det) < 1e-12) break;
+      const da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det;
+      a -= da; b -= db; if (Math.abs(da) + Math.abs(db) < 1e-6) break;
+    }
+    a = Math.min(2, Math.max(0.05, a)); b = Math.max(-8, Math.min(8, b));
+  }
+  return { features, digraph, discount: a, bias: b, pairs: { genuine: nPos, impostor: nNeg } };
+}
+
+/* ---------- measurement ---------- */
+/** Run every session of `probePids` as a returning user and as a stranger against everyone's templates. */
+function measure(groups, probePids, allPids) {
+  const out = { gen: [], imp: [], probes: [], strangers: [] };
+  const full = Object.fromEntries(allPids.map((p) => [p, makeProfile(groups[p], p)]));
+  for (const p of probePids) for (const s of groups[p]) {
+    const X = toX(s);
+    const own = groups[p].length > 1 ? makeProfile(groups[p].filter((x) => x !== s), p) : null;
+    const others = allPids.filter((q) => q !== p).map((q) => full[q]);
+    // pairwise evidence (for score distributions / EER)
+    if (own) { const sc = W.scoreAgainst(X, own); if (sc.evaluated >= 8) out.gen.push(sc.total); }
+    others.forEach((pr) => { const sc = W.scoreAgainst(X, pr); if (sc.evaluated >= 8) out.imp.push(sc.total); });
+    // 1:N as an enrolled, returning user
+    if (own) { const d = W.decideFor(X, [own, ...others], 0.95); out.probes.push({ pid: p, best: d.best ? d.best.profile.pid : null, post: d.best ? d.best.posterior : 0, dig: d.digraphEvidence }); }
+    // 1:N as a stranger (this person removed from the vault)
+    const d2 = W.decideFor(X, others, 0.95); out.strangers.push({ pid: p, best: d2.best ? d2.best.profile.pid : null, post: d2.best ? d2.best.posterior : 0, dig: d2.digraphEvidence });
+  }
+  return out;
+}
+/** Rates at a given threshold, using the engine's own decision rule (incl. the digraph gate). */
+function ratesAt(m, th) {
+  const acc = (x) => x.post >= th && !(x.dig != null && x.dig < 0);
+  const n = m.probes.length, ns = m.strangers.length;
+  const correct = m.probes.filter((x) => acc(x) && x.best === x.pid).length;
+  const wrong = m.probes.filter((x) => acc(x) && x.best !== x.pid).length;
+  const inconc = m.probes.filter((x) => !acc(x) && x.post >= 0.2).length;
+  const far = m.strangers.filter(acc).length;
+  return { tar: n ? correct / n : NaN, wrong: n ? wrong / n : NaN, inconc: n ? inconc / n : NaN, far: ns ? far / ns : NaN, n, ns };
+}
+function eer(gen, imp) {
+  if (!gen.length || !imp.length) return NaN;
+  const ts = [...new Set([...gen, ...imp])].sort((x, y) => x - y); let best = { d: Infinity, v: NaN };
+  for (const t of ts) { const frr = gen.filter((x) => x < t).length / gen.length; const far = imp.filter((x) => x >= t).length / imp.length; const d = Math.abs(frr - far); if (d < best.d) best = { d, v: (frr + far) / 2 }; }
+  return best.v;
+}
+/** "When the system says ≥ 95%, how often is it right?" over all decisions (returning + stranger probes). */
+function reliability(m) {
+  const all = [...m.probes.map((x) => ({ p: x.post, ok: x.best === x.pid })), ...m.strangers.map((x) => ({ p: x.post, ok: false }))];
+  const bins = [[0.5, 0.8], [0.8, 0.9], [0.9, 0.95], [0.95, 0.99], [0.99, 1.0001]];
+  return bins.map(([lo, hi]) => { const b = all.filter((x) => x.p >= lo && x.p < hi); return { lo, hi, n: b.length, acc: b.length ? b.filter((x) => x.ok).length / b.length : NaN, mid: b.length ? meanA(b.map((x) => x.p)) : (lo + Math.min(hi, 1)) / 2 }; });
+}
+const merge = (a, b) => ({ gen: a.gen.concat(b.gen), imp: a.imp.concat(b.imp), probes: a.probes.concat(b.probes), strangers: a.strangers.concat(b.strangers) });
+
+let LAST = null;
+$('#cRun').onclick = async () => {
+  const groups = groupPeople(calData); const pids = Object.keys(groups).sort();
+  const repeat = pids.filter((p) => groups[p].length >= 2);
+  if (pids.length < 2 || repeat.length < 2) { $('#cResults').innerHTML = `<div class="warnbox">Need at least <b>2 people with 2+ sessions</b> each (you have ${repeat.length}). Record more sessions, import data, or add simulated demo data to try it out.</div>`; return; }
+  stopHuman(); stopRec();
+  const btn = $('#cRun'); btn.disabled = true; btn.textContent = 'Analysing…'; await sleep(30);
+  try {
+    // Built-in model (current dashboard behaviour)
+    W.setCalib(null, false);
+    const before = measure(groups, pids, pids);
+    // Calibrated model, validated on people it never saw (k-fold by person) when there are enough people.
+    let after = { gen: [], imp: [], probes: [], strangers: [] }, method;
+    if (pids.length >= 5) {
+      const k = Math.min(5, pids.length); method = `${k}-fold cross-validation by person — each person is scored by a calibration fitted without them`;
+      for (let f = 0; f < k; f++) {
+        const test = pids.filter((_, i) => i % k === f), train = pids.filter((_, i) => i % k !== f);
+        const c = fitCalib(groups, train); W.setCalib(c, false);
+        after = merge(after, measure(groups, test, pids));
+        btn.textContent = `Analysing… fold ${f + 1}/${k}`; await sleep(10);
+      }
+    } else {
+      method = 'in-sample (fewer than 5 people): calibration is tested on the same people it was fitted on — optimistic';
+      W.setCalib(fitCalib(groups, pids), false); after = measure(groups, pids, pids);
+    }
+    const final = fitCalib(groups, pids); W.setCalib(null, false);
+    const rB = ratesAt(before, 0.95), rA = ratesAt(after, 0.95);
+    LAST = { before, after, method, final, groups, pids, rB, rA, eerB: eer(before.gen, before.imp), eerA: eer(after.gen, after.imp), relB: reliability(before), relA: reliability(after) };
+    renderResults();
+  } catch (e) { $('#cResults').innerHTML = `<div class="warnbox">Analysis failed: ${esc(e.message || e)}</div>`; }
+  finally { W.setCalib(null, false); resetEngine(); btn.disabled = false; btn.textContent = '▶ Run analysis'; }
+};
+
+/* ---------- results UI ---------- */
+const P = (x, d = 1) => (isFinite(x) ? (x * 100).toFixed(d) + '%' : '—');
+function relAt95(rel) { const b = rel.filter((x) => x.lo >= 0.95); const n = b.reduce((s, x) => s + x.n, 0); const ok = b.reduce((s, x) => s + (isFinite(x.acc) ? x.acc * x.n : 0), 0); return { n, acc: n ? ok / n : NaN }; }
+function renderResults() {
+  const L = LAST; const g = L.groups; const syn = L.pids.some((p) => g[p].some((s) => s.synthetic));
+  const r95B = relAt95(L.relB), r95A = relAt95(L.relA);
+  const row = (label, desc, b, a, higherBetter) => {
+    const cls = !isFinite(a) || !isFinite(b) || Math.abs(a - b) < 1e-9 ? '' : (a > b) === higherBetter ? 'better' : 'worse';
+    return `<tr><td>${label}<span class="d">${desc}</span></td><td>${P(b)}</td><td class="${cls}">${P(a)}</td></tr>`;
+  };
+  const head = isFinite(L.rA.tar) ? `Returning users recognised: <b>${P(L.rA.tar, 0)}</b> · strangers accepted: <b>${P(L.rA.far, 1)}</b>` : '';
+  $('#cResults').innerHTML = `
+    <div class="verdict-box">
+      <div class="chip ${syn ? 'warn' : 'good'}">${syn ? '⚠ includes simulated people' : '✓ measured on real people'}</div>
+      <div class="vb-big">${head}</div>
+      <div class="vb-sub">Calibrated model at the 95% bar · ${L.pids.length} people · ${calData.length} sessions · ${L.after.probes.length} returning-user tests · ${L.after.strangers.length} stranger tests.<br>Validation: ${esc(L.method)}.</div>
+      ${r95A.n ? `<div class="vb-sub" style="margin-top:6px">When it said <b>≥ 95%</b>, it was right <b>${P(r95A.acc, 1)}</b> of the time (${r95A.n} decisions).</div>` : ''}
+    </div>
+    ${L.pids.length < TARGET.people ? `<div class="warnbox">Only ${L.pids.length} people — the numbers below have wide error bars. Aim for ${TARGET.people}+ people with 3 sessions each before quoting them.</div>` : ''}
+    <table class="mtbl"><tr><th>At the 95% bar</th><th>Built-in model</th><th>Calibrated</th></tr>
+      ${row('Returning user recognised', 'same person, new session → correct ID', L.rB.tar, L.rA.tar, true)}
+      ${row('Matched to the wrong person', 'returning user → someone else’s ID', L.rB.wrong, L.rA.wrong, false)}
+      ${row('Stranger accepted (false accept)', 'unenrolled person → given an existing ID', L.rB.far, L.rA.far, false)}
+      ${row('Inconclusive', 'returning user → “keep typing”', L.rB.inconc, L.rA.inconc, false)}
+      ${row('Equal error rate (pairwise)', 'where false-accept = false-reject', L.eerB, L.eerA, false)}
+      ${row('“≥ 95%” was actually right', 'honesty of the confidence number', r95B.acc, r95A.acc, true)}
+    </table>
+    <div class="charts">
+      <div class="chart"><h4>Evidence: same person vs other people</h4><p>Calibrated log-odds per comparison. Less overlap = easier to tell people apart.</p><canvas id="chDist"></canvas>
+        <div class="legend"><span><i style="background:#22c08a"></i>Same person</span><span><i style="background:#ef5b5b"></i>Different person</span><span><i style="background:#fff"></i>95% bar</span></div></div>
+      <div class="chart"><h4>Is the confidence honest?</h4><p>Stated confidence vs how often it was actually right. On the diagonal = honest.</p><canvas id="chRel"></canvas>
+        <div class="legend"><span><i style="background:#8b7cf6"></i>Built-in</span><span><i style="background:#22d3ee"></i>Calibrated</span><span><i style="background:#6d7790"></i>Perfectly honest</span></div></div>
+    </div>
+    <div class="thr"><b>Threshold explorer</b> <span class="t-short">— trade convenience against security (calibrated model)</span>
+      <input type="range" id="thr" min="0.5" max="0.999" step="0.001" value="0.95" />
+      <div class="tv" id="thrV"></div>
+      <div class="t-short" id="thrRec" style="margin-top:6px"></div>
+    </div>
+    <div class="thr"><b>Most identifying habits</b> <span class="t-short">— how much people differ from each other relative to how much one person varies (higher = more useful)</span>
+      <table class="habits-tbl" id="habitTbl"></table></div>
+    <div class="g-btns" style="margin-top:14px">
+      <button class="primary" id="cApply">✓ Apply calibration to the dashboard</button>
+      <button id="cRemove">Remove calibration</button>
+      <span class="t-short" id="cApplied" style="align-self:center"></span>
+    </div>`;
+  drawDist(); drawRel(); updateThr(); renderHabitTbl(); updateApplied();
+  $('#thr').oninput = updateThr;
+  $('#cApply').onclick = () => {
+    const c = { ...L.final, n: { people: L.pids.length, sessions: calData.length }, synthetic: syn, fittedAt: new Date().toISOString(),
+      metrics: { tar: L.rA.tar, far: L.rA.far, wrong: L.rA.wrong, inconc: L.rA.inconc, eer: L.eerA, honest95: r95A.acc, method: L.method } };
+    try { localStorage.setItem('bf.calib.model.v1', JSON.stringify(c)); } catch {}
+    updateApplied();
+  };
+  $('#cRemove').onclick = () => { localStorage.removeItem('bf.calib.model.v1'); updateApplied(); };
+}
+function updateApplied() {
+  let c = null; try { c = JSON.parse(localStorage.getItem('bf.calib.model.v1')); } catch {}
+  const el = $('#cApplied'); if (!el) return;
+  el.innerHTML = c ? `Dashboard uses a calibration from ${new Date(c.fittedAt).toLocaleString()} (${c.n.people} people${c.synthetic ? ', <b style="color:var(--warn)">simulated</b>' : ''}). Reload the dashboard to pick it up.` : 'Dashboard uses built-in estimates (no calibration applied).';
+}
+function updateThr() {
+  const th = +$('#thr').value; const r = ratesAt(LAST.after, th);
+  $('#thrV').innerHTML = `<span>Threshold <b>${(th * 100).toFixed(1)}%</b></span><span>Recognised <b>${P(r.tar)}</b></span><span>Strangers accepted <b>${P(r.far)}</b></span><span>Wrong person <b>${P(r.wrong)}</b></span><span>Inconclusive <b>${P(r.inconc)}</b></span>`;
+  // Recommendation: lowest threshold whose stranger acceptance is ≤ 1% (and ≤ 0.1% if achievable).
+  const rec = (target) => { for (let t = 0.5; t <= 0.999; t += 0.001) { const x = ratesAt(LAST.after, t); if (x.far <= target && x.wrong <= target) return { t, x }; } return null; };
+  const r1 = rec(0.01), r01 = rec(0.001);
+  $('#thrRec').innerHTML = [r1 && `For ≤ 1% false accepts use <b>${(r1.t * 100).toFixed(1)}%</b> → recognises ${P(r1.x.tar, 0)}.`, r01 && `For ≤ 0.1%: <b>${(r01.t * 100).toFixed(1)}%</b> → recognises ${P(r01.x.tar, 0)}.`].filter(Boolean).join(' ') || 'No threshold reaches ≤ 1% false accepts on this data — more sessions per person are needed.';
+}
+function renderHabitTbl() {
+  const f = LAST.final.features; const labels = E('Object.fromEntries(FEATURES.map((x) => [x.id, x.label]))');
+  const rows = Object.entries(f).filter(([, v]) => v.between > 0 && v.tol > 0).map(([id, v]) => ({ id, r: v.between / v.tol, people: v.people })).sort((a, b) => b.r - a.r).slice(0, 10);
+  const mx = Math.max(1, ...rows.map((x) => x.r));
+  $('#habitTbl').innerHTML = rows.map((x) => `<tr><td style="width:44%">${esc(labels[x.id] || x.id)}</td><td><div class="bar" style="width:${(x.r / mx) * 100}%"></div></td><td class="mono" style="width:60px;text-align:right">${x.r.toFixed(2)}×</td></tr>`).join('') || '<tr><td class="empty">Needs more people with repeat sessions.</td></tr>';
+}
+function cv(id) { const c = document.getElementById(id); const r = c.getBoundingClientRect(); const d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return { x, w: r.width, h: r.height }; }
+function drawDist() {
+  const { x, w, h } = cv('chDist'); const gen = LAST.after.gen, imp = LAST.after.imp; if (!gen.length) return;
+  const all = [...gen, ...imp]; const lo = Math.max(-25, Math.min(...all)), hi = Math.min(25, Math.max(...all)); const n = 30, bw = (hi - lo) / n || 1;
+  const hist = (a) => { const b = new Array(n).fill(0); a.forEach((v) => { const i = Math.min(n - 1, Math.max(0, Math.floor((v - lo) / bw))); b[i]++; }); const t = a.length || 1; return b.map((c) => c / t); };
+  const hg = hist(gen), hi2 = hist(imp); const mx = Math.max(...hg, ...hi2, 0.01); const pad = 18, ph = h - pad - 6, pw = w - 8;
+  const X = (v) => 4 + ((v - lo) / (hi - lo || 1)) * pw;
+  x.strokeStyle = 'rgba(150,165,200,.12)'; for (let i = 0; i <= 3; i++) { x.beginPath(); x.moveTo(4, 6 + ph * i / 3); x.lineTo(w - 4, 6 + ph * i / 3); x.stroke(); }
+  [[hi2, '#ef5b5b'], [hg, '#22c08a']].forEach(([hh, col]) => { x.fillStyle = col; x.globalAlpha = 0.75; hh.forEach((v, i) => { const bh = (v / mx) * ph; x.fillRect(4 + i * (pw / n) + 1, 6 + ph - bh, pw / n - 2, bh); }); });
+  x.globalAlpha = 1;
+  const t95 = Math.log(0.95 / 0.05); if (t95 > lo && t95 < hi) { x.strokeStyle = '#fff'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(X(t95), 4); x.lineTo(X(t95), 6 + ph); x.stroke(); x.setLineDash([]); }
+  const clipLo = Math.min(...all) < lo, clipHi = Math.max(...all) > hi; // values beyond ±25 are stacked in the edge bars
+  x.fillStyle = '#6d7790'; x.font = '10px Inter, sans-serif'; x.fillText((clipLo ? '≤ ' : '') + lo.toFixed(0), 4, h - 4); x.textAlign = 'right'; x.fillText((clipHi ? '≥ ' : '') + hi.toFixed(0), w - 4, h - 4); x.textAlign = 'center'; x.fillText('log-odds of same person', w / 2, h - 4); x.textAlign = 'start';
+}
+function drawRel() {
+  const { x, w, h } = cv('chRel'); const pad = 26; const S2 = Math.min(w - pad - 8, h - pad - 6);
+  const X = (p) => pad + ((p - 0.5) / 0.5) * S2, Y = (p) => 6 + S2 - p * S2;
+  x.strokeStyle = 'rgba(150,165,200,.12)'; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(pad, Y(i / 4)); x.lineTo(pad + S2, Y(i / 4)); x.stroke(); }
+  x.strokeStyle = '#6d7790'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(X(0.5), Y(0.5)); x.lineTo(X(1), Y(1)); x.stroke(); x.setLineDash([]);
+  [[LAST.relB, '#8b7cf6'], [LAST.relA, '#22d3ee']].forEach(([rel, col]) => {
+    const pts = rel.filter((b) => b.n > 0 && isFinite(b.acc)); x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
+    pts.forEach((b, i) => { const px = X(Math.min(b.mid, 1)), py = Y(b.acc); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
+    pts.forEach((b) => { x.fillStyle = col; x.beginPath(); x.arc(X(Math.min(b.mid, 1)), Y(b.acc), 3 + Math.min(5, Math.sqrt(b.n) / 2), 0, Math.PI * 2); x.fill(); });
+  });
+  x.lineWidth = 1; x.fillStyle = '#6d7790'; x.font = '10px Inter, sans-serif';
+  x.fillText('50%', pad - 4, h - 4); x.textAlign = 'right'; x.fillText('stated 100%', pad + S2, h - 4); x.textAlign = 'start';
+  x.fillText('100%', 2, Y(1) + 3); x.fillText('0%', 2, Y(0) + 3);
+}
+
+/* ---------------- boot ---------------- */
+// Drop stale "running" states from a previous visit.
+for (const k in results) if (results[k].status === 'running') delete results[k];
+renderFilters(); renderList();
+waitForEngine().then(() => { resetEngine(); renderList(); });
+</script>
+</body>
+</html>
