@@ -6,17 +6,19 @@
 <title>Behavioral ID Test Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
+/* Matrix theme: black + phosphor green, monospace type, digital-rain backdrop (see #rain). */
 :root {
   color-scheme: dark;
-  --bg: #07090f; --panel: rgba(18, 24, 40, 0.86); --panel-solid: #121828;
-  --panel-border: rgba(140, 160, 220, 0.14); --panel-border-strong: rgba(140, 160, 220, 0.28);
-  --text: #eef1f8; --text-2: #aab3c8; --text-3: #6d7790;
-  --good: #22c08a; --warn: #f0b429; --bad: #ef5b5b; --info: #8b7cf6;
-  --accent-a: #6a8cff; --accent-b: #b06cff; --accent-c: #22d3ee;
+  --bg: #000300; --panel: rgba(0, 12, 3, 0.86); --panel-solid: #020d05;
+  --panel-border: rgba(0, 255, 65, 0.16); --panel-border-strong: rgba(0, 255, 65, 0.34);
+  --text: #d4ffdc; --text-2: #6ee68a; --text-3: #3f9e56;
+  --good: #00ff41; --warn: #ffd000; --bad: #ff3355; --info: #1de9b6;
+  --accent-a: #00ff41; --accent-b: #00b82e; --accent-c: #9dffb5;
+  --glow: 0 0 6px rgba(0, 255, 65, .55);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -201,6 +203,43 @@ button.danger { color: #ff9a9a; }
 .help-pop .sec { margin-top: 10px; padding: 9px 11px; border-radius: 12px; color: var(--text); background: linear-gradient(90deg, rgba(34,211,238,.12), rgba(34,211,238,.03)); box-shadow: inset 3px 0 0 var(--accent-c); }
 .help-pop .sec b { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--accent-c); margin-bottom: 3px; }
 .mono { font-family: var(--mono); }
+
+/* ---------- Matrix theme overrides (colors the rules above hard-code) ---------- */
+body { background-image: radial-gradient(1000px 520px at 50% -10%, rgba(0,255,65,.10), transparent 65%); }
+#rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; opacity: .22; pointer-events: none; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+h1, h2, .ringbox .c b, .stat .v, .meter .mv, .verdict-box .vb-big { text-shadow: var(--glow); }
+.brand h1 { color: var(--accent-a); letter-spacing: .06em; text-transform: uppercase; }
+.card { border-radius: 6px; box-shadow: 0 0 0 1px rgba(0,255,65,.04) inset, 0 0 24px rgba(0,255,65,.05); }
+.logo { background: #000; border: 1px solid var(--accent-a); box-shadow: 0 0 18px rgba(0,255,65,.45), inset 0 0 12px rgba(0,255,65,.25); }
+button { border-radius: 4px; }
+button:hover { background: rgba(0,255,65,.10); border-color: var(--accent-a); }
+button.primary, .step-n { background: rgba(0,255,65,.14); color: var(--accent-a); border: 1px solid var(--accent-a); box-shadow: 0 0 14px rgba(0,255,65,.3); text-shadow: var(--glow); }
+button.primary:hover { background: var(--accent-a); color: #000; text-shadow: none; }
+.fchip.on { background: rgba(0,255,65,.18); border-color: var(--accent-a); color: var(--accent-a); }
+.tab.on { color: #000; background: var(--accent-a); box-shadow: 0 0 16px rgba(0,255,65,.4); }
+.test { border-radius: 6px; }
+.test.active { box-shadow: 0 0 0 1px rgba(0,255,65,.5), 0 0 30px rgba(0,255,65,.18); }
+.chip.auto { color: #9dffb5; border-color: rgba(0,255,65,.4); background: rgba(0,255,65,.08); }
+.chip.human { color: #7ff5d6; border-color: rgba(29,233,182,.4); background: rgba(29,233,182,.1); }
+.chip.good { color: #7dff9e; border-color: rgba(0,255,65,.4); background: rgba(0,255,65,.10); }
+.chip.bad { color: #ff8095; border-color: rgba(255,51,85,.4); background: rgba(255,51,85,.10); }
+.chip.warn { color: #ffe066; border-color: rgba(255,208,0,.4); background: rgba(255,208,0,.10); }
+.chip.run { color: #9dffb5; border-color: rgba(0,255,65,.5); background: rgba(0,255,65,.12); }
+.check.ok { border-color: rgba(0,255,65,.4); } .check.ok .ic { color: #000; }
+.diag.ok { background: rgba(0,255,65,.08); border-color: rgba(0,255,65,.4); }
+.guide, .verdict-box, .help-pop { background: linear-gradient(#010a03, #000500) padding-box, linear-gradient(135deg, #00ff41, #00661f 45%, #9dffb5) border-box; }
+.help-pop { box-shadow: 0 24px 60px rgba(0,0,0,.7), 0 0 40px rgba(0,255,65,.2); }
+.help-pop::before { background: #010a03; border-color: rgba(0,255,65,.8); }
+.help-pop.above::before { background: #000500; border-color: rgba(0,255,65,.7); }
+.help:hover, .help:focus-visible { color: #000; }
+.cal-form input { background: rgba(0,6,1,.8); caret-color: var(--accent-a); }
+.meter.done .mb i { background: linear-gradient(90deg, #00a32e, #00ff41); }
+.thr input[type=range] { accent-color: #00ff41; }
+.habits-tbl .bar { background: linear-gradient(90deg, #00661f, #00ff41); }
+.frame-wrap { background: #000300; }
+@media (prefers-reduced-motion: reduce) { body::after { display: none; } }
 </style>
 </head>
 <body>
@@ -228,8 +267,8 @@ button.danger { color: #ff9a9a; }
   <section class="summary">
     <div class="card ringbox">
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="11" />
-        <circle id="ringPass" cx="60" cy="60" r="50" fill="none" stroke="#22c08a" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" />
-        <circle id="ringFail" cx="60" cy="60" r="50" fill="none" stroke="#ef5b5b" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" /></svg>
+        <circle id="ringPass" cx="60" cy="60" r="50" fill="none" stroke="#00ff41" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" />
+        <circle id="ringFail" cx="60" cy="60" r="50" fill="none" stroke="#ff3355" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 314.2" /></svg>
       <div class="c"><div><b id="ringPct">0%</b><span>passed</span></div></div>
     </div>
     <div class="card stat" style="--sc: var(--text-3)"><div class="k">Scenarios</div><div class="v" id="sTotal">0</div><div class="d" id="sTotalD"></div></div>
@@ -1462,9 +1501,9 @@ function renderResults() {
     </table>
     <div class="charts">
       <div class="chart"><h4>Evidence: same person vs other people</h4><p>Calibrated log-odds per comparison. Less overlap = easier to tell people apart.</p><canvas id="chDist"></canvas>
-        <div class="legend"><span><i style="background:#22c08a"></i>Same person</span><span><i style="background:#ef5b5b"></i>Different person</span><span><i style="background:#fff"></i>95% bar</span></div></div>
+        <div class="legend"><span><i style="background:#00ff41"></i>Same person</span><span><i style="background:#ff3355"></i>Different person</span><span><i style="background:#fff"></i>95% bar</span></div></div>
       <div class="chart"><h4>Is the confidence honest?</h4><p>Stated confidence vs how often it was actually right. On the diagonal = honest.</p><canvas id="chRel"></canvas>
-        <div class="legend"><span><i style="background:#8b7cf6"></i>Built-in</span><span><i style="background:#22d3ee"></i>Calibrated</span><span><i style="background:#6d7790"></i>Perfectly honest</span></div></div>
+        <div class="legend"><span><i style="background:#e8fff0"></i>Built-in</span><span><i style="background:#00ff41"></i>Calibrated</span><span><i style="background:#3f9e56"></i>Perfectly honest</span></div></div>
     </div>
     <div class="thr"><b>Threshold explorer</b> <span class="t-short">— trade convenience against security (calibrated model)</span>
       <input type="range" id="thr" min="0.5" max="0.999" step="0.001" value="0.95" />
@@ -1514,24 +1553,24 @@ function drawDist() {
   const hist = (a) => { const b = new Array(n).fill(0); a.forEach((v) => { const i = Math.min(n - 1, Math.max(0, Math.floor((v - lo) / bw))); b[i]++; }); const t = a.length || 1; return b.map((c) => c / t); };
   const hg = hist(gen), hi2 = hist(imp); const mx = Math.max(...hg, ...hi2, 0.01); const pad = 18, ph = h - pad - 6, pw = w - 8;
   const X = (v) => 4 + ((v - lo) / (hi - lo || 1)) * pw;
-  x.strokeStyle = 'rgba(150,165,200,.12)'; for (let i = 0; i <= 3; i++) { x.beginPath(); x.moveTo(4, 6 + ph * i / 3); x.lineTo(w - 4, 6 + ph * i / 3); x.stroke(); }
-  [[hi2, '#ef5b5b'], [hg, '#22c08a']].forEach(([hh, col]) => { x.fillStyle = col; x.globalAlpha = 0.75; hh.forEach((v, i) => { const bh = (v / mx) * ph; x.fillRect(4 + i * (pw / n) + 1, 6 + ph - bh, pw / n - 2, bh); }); });
+  x.strokeStyle = 'rgba(0,255,65,.10)'; for (let i = 0; i <= 3; i++) { x.beginPath(); x.moveTo(4, 6 + ph * i / 3); x.lineTo(w - 4, 6 + ph * i / 3); x.stroke(); }
+  [[hi2, '#ff3355'], [hg, '#00ff41']].forEach(([hh, col]) => { x.fillStyle = col; x.globalAlpha = 0.75; hh.forEach((v, i) => { const bh = (v / mx) * ph; x.fillRect(4 + i * (pw / n) + 1, 6 + ph - bh, pw / n - 2, bh); }); });
   x.globalAlpha = 1;
   const t95 = Math.log(0.95 / 0.05); if (t95 > lo && t95 < hi) { x.strokeStyle = '#fff'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(X(t95), 4); x.lineTo(X(t95), 6 + ph); x.stroke(); x.setLineDash([]); }
   const clipLo = Math.min(...all) < lo, clipHi = Math.max(...all) > hi; // values beyond ±25 are stacked in the edge bars
-  x.fillStyle = '#6d7790'; x.font = '10px Inter, sans-serif'; x.fillText((clipLo ? '≤ ' : '') + lo.toFixed(0), 4, h - 4); x.textAlign = 'right'; x.fillText((clipHi ? '≥ ' : '') + hi.toFixed(0), w - 4, h - 4); x.textAlign = 'center'; x.fillText('log-odds of same person', w / 2, h - 4); x.textAlign = 'start';
+  x.fillStyle = '#3f9e56'; x.font = '10px "Share Tech Mono", monospace'; x.fillText((clipLo ? '≤ ' : '') + lo.toFixed(0), 4, h - 4); x.textAlign = 'right'; x.fillText((clipHi ? '≥ ' : '') + hi.toFixed(0), w - 4, h - 4); x.textAlign = 'center'; x.fillText('log-odds of same person', w / 2, h - 4); x.textAlign = 'start';
 }
 function drawRel() {
   const { x, w, h } = cv('chRel'); const pad = 26; const S2 = Math.min(w - pad - 8, h - pad - 6);
   const X = (p) => pad + ((p - 0.5) / 0.5) * S2, Y = (p) => 6 + S2 - p * S2;
-  x.strokeStyle = 'rgba(150,165,200,.12)'; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(pad, Y(i / 4)); x.lineTo(pad + S2, Y(i / 4)); x.stroke(); }
-  x.strokeStyle = '#6d7790'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(X(0.5), Y(0.5)); x.lineTo(X(1), Y(1)); x.stroke(); x.setLineDash([]);
-  [[LAST.relB, '#8b7cf6'], [LAST.relA, '#22d3ee']].forEach(([rel, col]) => {
+  x.strokeStyle = 'rgba(0,255,65,.10)'; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(pad, Y(i / 4)); x.lineTo(pad + S2, Y(i / 4)); x.stroke(); }
+  x.strokeStyle = '#3f9e56'; x.setLineDash([4, 3]); x.beginPath(); x.moveTo(X(0.5), Y(0.5)); x.lineTo(X(1), Y(1)); x.stroke(); x.setLineDash([]);
+  [[LAST.relB, '#e8fff0'], [LAST.relA, '#00ff41']].forEach(([rel, col]) => {
     const pts = rel.filter((b) => b.n > 0 && isFinite(b.acc)); x.strokeStyle = col; x.lineWidth = 2; x.beginPath();
     pts.forEach((b, i) => { const px = X(Math.min(b.mid, 1)), py = Y(b.acc); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke();
     pts.forEach((b) => { x.fillStyle = col; x.beginPath(); x.arc(X(Math.min(b.mid, 1)), Y(b.acc), 3 + Math.min(5, Math.sqrt(b.n) / 2), 0, Math.PI * 2); x.fill(); });
   });
-  x.lineWidth = 1; x.fillStyle = '#6d7790'; x.font = '10px Inter, sans-serif';
+  x.lineWidth = 1; x.fillStyle = '#3f9e56'; x.font = '10px "Share Tech Mono", monospace';
   x.fillText('50%', pad - 4, h - 4); x.textAlign = 'right'; x.fillText('stated 100%', pad + S2, h - 4); x.textAlign = 'start';
   x.fillText('100%', 2, Y(1) + 3); x.fillText('0%', 2, Y(0) + 3);
 }
@@ -1541,6 +1580,30 @@ function drawRel() {
 for (const k in results) if (results[k].status === 'running') delete results[k];
 renderFilters(); renderList();
 waitForEngine().then(() => { resetEngine(); renderList(); });
+
+/* ---------------- Matrix digital rain (backdrop only; ~20 fps, paused while hidden, off for reduced motion) ---------------- */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.id = 'rain'; c.setAttribute('aria-hidden', 'true'); document.body.prepend(c);
+  const ctx = c.getContext('2d'); const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ012345789Z:.=*+-<>¦';
+  const fs = 16; let w = 0, h = 0, drops = [];
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; drops = Array.from({ length: Math.ceil(w / fs) }, () => Math.random() * -h / fs); };
+  size(); addEventListener('resize', size);
+  let last = 0;
+  const tick = (t) => {
+    requestAnimationFrame(tick);
+    if (document.hidden || t - last < 50) return;
+    last = t;
+    ctx.fillStyle = 'rgba(0, 3, 0, .12)'; ctx.fillRect(0, 0, w, h);
+    ctx.font = fs + "px 'Share Tech Mono', monospace";
+    for (let i = 0; i < drops.length; i++) {
+      ctx.fillStyle = Math.random() < 0.05 ? '#d8ffe0' : '#00ff41';
+      ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fs, drops[i] * fs);
+      drops[i] = drops[i] * fs > h && Math.random() > 0.975 ? 0 : drops[i] + 1;
+    }
+  };
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>

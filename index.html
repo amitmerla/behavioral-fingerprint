@@ -6,28 +6,30 @@
 <title>Behavioral Identity Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
 <style>
+/* Matrix theme: black + phosphor green, monospace type, digital-rain backdrop (see #rain). */
 :root {
   color-scheme: dark;
-  --bg: #07090f;
-  --bg-2: #0b0f1a;
-  --panel: rgba(18, 24, 40, 0.86);
-  --panel-solid: #121828;
-  --panel-border: rgba(140, 160, 220, 0.14);
-  --panel-border-strong: rgba(140, 160, 220, 0.28);
-  --text: #eef1f8;
-  --text-2: #aab3c8;
-  --text-3: #6d7790;
-  --grid: rgba(150, 165, 200, 0.10);
-  --series-session: #3987e5;   /* categorical slot 1 (dark step) */
-  --series-profile: #d95926;   /* categorical slot 2 (dark step) */
-  --seq-1: #12305a; --seq-2: #1a4c8c; --seq-3: #2a6cc0; --seq-4: #3987e5; --seq-5: #7fb3f2;
-  --good: #22c08a; --warn: #f0b429; --bad: #ef5b5b; --info: #8b7cf6;
-  --accent-a: #6a8cff; --accent-b: #b06cff; --accent-c: #22d3ee;
-  --radius: 16px;
+  --bg: #000300;
+  --bg-2: #010802;
+  --panel: rgba(0, 12, 3, 0.86);
+  --panel-solid: #020d05;
+  --panel-border: rgba(0, 255, 65, 0.16);
+  --panel-border-strong: rgba(0, 255, 65, 0.34);
+  --text: #d4ffdc;
+  --text-2: #6ee68a;
+  --text-3: #3f9e56;
+  --grid: rgba(0, 255, 65, 0.10);
+  --series-session: #00ff41;   /* categorical slot 1: phosphor green */
+  --series-profile: #e8fff0;   /* categorical slot 2: white phosphor */
+  --seq-1: #1a8a35; --seq-2: #27a845; --seq-3: #3cc65a; --seq-4: #62e07b; --seq-5: #9dffb5;
+  --good: #00ff41; --warn: #ffd000; --bad: #ff3355; --info: #1de9b6;
+  --accent-a: #00ff41; --accent-b: #00b82e; --accent-c: #9dffb5;
+  --glow: 0 0 6px rgba(0, 255, 65, .55);
+  --radius: 6px;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -509,6 +511,61 @@ tr.grp td { color: var(--accent-c); font-size: 11px; font-weight: 700; text-tran
 footer { margin-top: 20px; color: var(--text-3); font-size: 12px; }
 footer ol { padding-left: 18px; margin: 6px 0; }
 .mono { font-family: var(--mono); }
+
+/* ---------- Matrix theme overrides (colors the rules above hard-code) ---------- */
+body { background-image: radial-gradient(1000px 520px at 50% -10%, rgba(0,255,65,.10), transparent 65%); }
+#rain { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; opacity: .22; pointer-events: none; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+h1, .card h2, .rp-title, .ring-center .pct, .kpi .kv2, .mini .v, .habit .hv { text-shadow: var(--glow); }
+.brand h1 { color: var(--accent-a); letter-spacing: .06em; text-transform: uppercase; }
+.logo { background: #000; border: 1px solid var(--accent-a); box-shadow: 0 0 18px rgba(0,255,65,.45), inset 0 0 12px rgba(0,255,65,.25); }
+.logo svg { stroke: var(--accent-a); }
+.card, header.top { box-shadow: 0 0 0 1px rgba(0,255,65,.04) inset, 0 0 24px rgba(0,255,65,.05); }
+.idvalue { background: none; color: var(--accent-a); -webkit-text-fill-color: currentColor; text-shadow: 0 0 10px rgba(0,255,65,.7); }
+.idvalue.pending { color: var(--text-3); text-shadow: none; }
+button { border-radius: 4px; }
+button:hover { background: rgba(0,255,65,.10); border-color: var(--accent-a); }
+button.primary { background: rgba(0,255,65,.14); color: var(--accent-a); border: 1px solid var(--accent-a); box-shadow: 0 0 14px rgba(0,255,65,.3); text-shadow: var(--glow); }
+button.primary:hover { background: var(--accent-a); color: #000; text-shadow: none; filter: none; }
+.bar.done > i { background: linear-gradient(90deg, #00a32e, #00ff41); }
+textarea, input[type=text] { background: rgba(0,6,1,.8); caret-color: var(--accent-a); }
+textarea:focus, input[type=text]:focus { box-shadow: 0 0 0 3px rgba(0,255,65,.18); }
+.target { background: radial-gradient(circle, #eafff0 0 18%, #00ff41 19% 38%, rgba(0,255,65,.35) 39% 62%, transparent 63%); box-shadow: 0 0 22px rgba(0,255,65,.6); }
+.chip.good { color: #7dff9e; border-color: rgba(0,255,65,.4); background: rgba(0,255,65,.10); }
+.chip.warn { color: #ffe066; border-color: rgba(255,208,0,.4); background: rgba(255,208,0,.10); }
+.chip.bad { color: #ff8095; border-color: rgba(255,51,85,.4); background: rgba(255,51,85,.10); }
+.chip.info { color: #7ff5d6; border-color: rgba(29,233,182,.4); background: rgba(29,233,182,.10); }
+.zbar .band { background: rgba(0,255,65,.18); }
+.vault-item.best { border-color: rgba(0,255,65,.55); background: rgba(0,255,65,.07); }
+.cell b { color: #000; text-shadow: none; } .cell span { color: rgba(0,0,0,.75); }
+.rp-hero.st-collect { background: linear-gradient(120deg, #000a02, #00230a 60%, #003512); }
+.rp-hero.st-match   { background: linear-gradient(120deg, #002a0c, #00561a 55%, #008f2a); }
+.rp-hero.st-new     { background: linear-gradient(120deg, #00221c, #004a3c 55%, #007a62); }
+.rp-hero.st-warn    { background: linear-gradient(120deg, #2a2000, #5a4300 55%, #8a6800); }
+.rp-hero.st-bad     { background: linear-gradient(120deg, #2a0008, #5a0014 55%, #8a0020); }
+.rp-title { font-family: var(--sans); }
+.rp-emblem { background: rgba(0,0,0,.35); border-color: rgba(0,255,65,.45); box-shadow: 0 0 30px rgba(0,255,65,.25); }
+.sp-status.ready { border-color: rgba(29,233,182,.45); background: linear-gradient(120deg, rgba(29,233,182,.14), rgba(29,233,182,.03)); }
+.sp-status.ready .big { background: rgba(29,233,182,.2); }
+.tour-btn { background: rgba(0,255,65,.14); color: var(--accent-a); border: 1px solid var(--accent-a); box-shadow: 0 0 16px rgba(0,255,65,.35); text-shadow: var(--glow); }
+.tour-btn .tb-ico { background: rgba(0,255,65,.25); }
+@keyframes tourPulse { 0%, 100% { box-shadow: 0 0 16px rgba(0,255,65,.35), 0 0 0 0 rgba(0,255,65,.5); } 50% { box-shadow: 0 0 16px rgba(0,255,65,.35), 0 0 0 9px rgba(0,255,65,0); } }
+.tour-ring { box-shadow: 0 0 0 200vmax rgba(0, 3, 0, .78), 0 0 46px 6px rgba(0,255,65,.4); }
+.tour-ring::before { background: conic-gradient(from var(--tang), #00ff41, #003b12, #9dffb5, #00b82e, #00ff41); }
+.tour-ring::after { border-color: rgba(0,255,65,.35); }
+.tour-card, .help-pop {
+  background: linear-gradient(#010a03, #000500) padding-box, linear-gradient(135deg, #00ff41, #00661f 45%, #9dffb5) border-box;
+  box-shadow: 0 24px 70px rgba(0,0,0,.7), 0 0 40px rgba(0,255,65,.2);
+}
+.tour-card p .w.now { color: #000; background: var(--accent-a); box-shadow: 0 0 0 2px var(--accent-a); }
+.tc-prog i { background: linear-gradient(90deg, #00661f, #00ff41); }
+.help-pop::before { background: #010a03; border-color: rgba(0,255,65,.8); }
+.help-pop.above::before { background: #000500; border-color: rgba(0,255,65,.7); }
+.help-pop .hp-ico { background: rgba(0,255,65,.16); box-shadow: inset 0 0 0 1px rgba(0,255,65,.35); }
+.help:hover, .help:focus-visible, .help[aria-expanded="true"] { color: #000; }
+.tooltip { background: rgba(0,6,1,.96); }
+@media (prefers-reduced-motion: reduce) { body::after { display: none; } }
 </style>
 </head>
 <body>
@@ -548,7 +605,7 @@ footer ol { padding-left: 18px; margin: 6px 0; }
           <svg viewBox="0 0 200 200">
             <defs>
               <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#6a8cff" /><stop offset=".55" stop-color="#b06cff" /><stop offset="1" stop-color="#22d3ee" />
+                <stop offset="0" stop-color="#00661f" /><stop offset=".55" stop-color="#00ff41" /><stop offset="1" stop-color="#9dffb5" />
               </linearGradient>
             </defs>
             <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="14" />
@@ -1963,10 +2020,10 @@ function renderRadar(res) {
   };
   if (res.best) {
     const tv = axes.map((id) => { const t = tplStat(res.best.profile, id); return t ? pctOf(id, t.mu) : null; });
-    g += poly(tv, 'var(--series-profile)', 'rgba(217,89,38,.10)');
+    g += poly(tv, 'var(--series-profile)', 'rgba(232,255,240,.08)');
   }
   const sv = axes.map((id) => (res.X.F[id] ? pctOf(id, res.X.F[id].x) : null));
-  g += poly(sv, 'var(--series-session)', 'rgba(57,135,229,.22)');
+  g += poly(sv, 'var(--series-session)', 'rgba(0,255,65,.18)');
   $('#radar').innerHTML = `<svg viewBox="-40 -10 ${size + 80} ${size + 20}" width="100%" style="max-width:440px">${g}</svg>`;
 }
 
@@ -2016,7 +2073,7 @@ function renderHist(sel, sess, tpl, bins, name) {
     tpl.forEach((v, i) => { const x = padL + (i + 0.5) * bw, y = padT + ph - (v / max) * ph; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
     ctx.stroke();
   }
-  ctx.fillStyle = css('--text-3'); ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = css('--text-3'); ctx.font = '10px "Share Tech Mono", monospace'; ctx.textAlign = 'center';
   const step = (bins.hi - bins.lo) / n;
   for (let i = 0; i <= n; i += 5) ctx.fillText(String(bins.lo + i * step), padL + i * bw, h - 5);
   cv.onmousemove = (ev) => {
@@ -2053,10 +2110,10 @@ function renderForce() {
   const [fs, cls] = forceSourceText();
   sub.textContent = cls === 'live' ? `Peak force per click · source: ${fs}. Scale 1 = click threshold, 2 = deep (force) click.` : `Peak force per click · ${fs}.`;
   const padB = 18, padT = 8, ph = h - padB - padT; const max = 3;
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--text-3'); ctx.font = '10px Inter, sans-serif';
+  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--text-3'); ctx.font = '10px "Share Tech Mono", monospace';
   [1, 2, 3].forEach((v) => { const y = padT + ph - (v / max) * ph; ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(w, y); ctx.stroke(); ctx.fillText(String(v), 6, y + 3); });
   if (!vals.some((v) => v != null)) {
-    ctx.fillStyle = css('--text-3'); ctx.textAlign = 'center'; ctx.font = '12px Inter, sans-serif';
+    ctx.fillStyle = css('--text-3'); ctx.textAlign = 'center'; ctx.font = '12px "Share Tech Mono", monospace';
     ctx.fillText(cls === 'warn' ? 'Chrome does not expose Force Touch pressure on macOS — open this page in Safari.' : 'Click the target to measure click strength.', w / 2, h / 2);
     ctx.textAlign = 'start'; return;
   }
@@ -2082,10 +2139,10 @@ function renderGestures(res) {
   const padL = 34, padB = 18, padT = 8, pw = w - padL - 6, ph = h - padB - padT;
   const curves = G.slice(-8);
   const maxY = Math.max(10, ...curves.flatMap((g) => g.curve)); const maxN = Math.max(20, ...curves.map((g) => g.curve.length));
-  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--text-3'); ctx.font = '10px Inter, sans-serif'; ctx.lineWidth = 1;
+  ctx.strokeStyle = css('--grid'); ctx.fillStyle = css('--text-3'); ctx.font = '10px "Share Tech Mono", monospace'; ctx.lineWidth = 1;
   for (let i = 0; i <= 3; i++) { const y = padT + (ph * i) / 3; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke(); ctx.fillText(String(Math.round(maxY * (1 - i / 3))), 4, y + 3); }
   ctx.fillText('events in gesture →', padL, h - 4);
-  if (!curves.length) { ctx.textAlign = 'center'; ctx.font = '12px Inter, sans-serif'; ctx.fillText('Two-finger scroll on the pad to draw your flick curves.', padL + pw / 2, padT + ph / 2); ctx.textAlign = 'start'; return; }
+  if (!curves.length) { ctx.textAlign = 'center'; ctx.font = '12px "Share Tech Mono", monospace'; ctx.fillText('Two-finger scroll on the pad to draw your flick curves.', padL + pw / 2, padT + ph / 2); ctx.textAlign = 'start'; return; }
   curves.forEach((g, gi) => {
     const last = gi === curves.length - 1;
     ctx.strokeStyle = css('--series-session'); ctx.globalAlpha = last ? 1 : 0.25 + (gi / curves.length) * 0.4; ctx.lineWidth = last ? 2 : 1.5;
@@ -2150,7 +2207,7 @@ function renderSafari(res) {
     const pfmt = (p) => p > 0.999999 ? '>99.9999%' : p > 0.999 ? (100 - (1 - p) * 100).toFixed(p > 0.99999 ? 4 : 3) + '%' : p < 0.001 ? (p * 100).toExponential(1) + '%' : (p * 100).toFixed(1) + '%';
     imp = `<div class="meter"><div class="t1"><span class="chip ${v.cls}">${v.cls === 'good' ? '✓' : v.cls === 'warn' ? '!' : '•'} ${esc(v.label)}</span> &nbsp;Safari signals ${head}</div>
       <div class="t2">${ab.used} Safari parameter${ab.used === 1 ? '' : 's'} · evidence ${ab.llr >= 0 ? '+' : ''}${ab.llr.toFixed(2)} (log-odds)</div>
-      <div class="cmp"><span style="width:62px;color:var(--text-3)">without</span><div class="bar2"><i style="width:${pos(ab.without)}%;background:#5b6584"></i></div><span style="width:92px;text-align:right">${pfmt(ab.without)}</span></div>
+      <div class="cmp"><span style="width:62px;color:var(--text-3)">without</span><div class="bar2"><i style="width:${pos(ab.without)}%;background:#3f6e4b"></i></div><span style="width:92px;text-align:right">${pfmt(ab.without)}</span></div>
       <div class="cmp"><span style="width:62px;color:var(--text-3)">with</span><div class="bar2"><i style="width:${pos(ab.with)}%;background:${col}"></i></div><span style="width:92px;text-align:right">${pfmt(ab.with)}</span></div></div>`;
   }
   setHtml($('#spImpact'), imp);
@@ -2236,7 +2293,7 @@ function renderAlerts() {
 
 /* ---------------- session report ---------------- */
 const langName = (l) => (LANGS[l] ? LANGS[l].name : l || '—');
-const langBadge = (l) => `<span class="lbadge" style="background:${LANG_COLOR[l] || '#475069'}">${esc((l || '?').toUpperCase())}</span>`;
+const langBadge = (l) => `<span class="lbadge" style="background:${LANG_COLOR[l] || '#2f5a3a'}">${esc((l || '?').toUpperCase())}</span>`;
 const clock = (t) => new Date(performance.timeOrigin + t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const pctTxt = (n, d) => (d ? Math.round((n / d) * 100) + '%' : '—');
 
@@ -2334,14 +2391,14 @@ function renderReport(res) {
   const det = S.chromeLang ? ` · Chrome detector: ${langName(S.chromeLang.lang)} ${Math.round(S.chromeLang.conf * 100)}%` : '';
   setHtml($('#rpLangNow'), cur
     ? `${langBadge(cur)}<div><div class="ln">${esc(langName(cur))}</div><div class="ls">${esc(layoutTxt + det)} · ${la.switches.length} switch${la.switches.length === 1 ? '' : 'es'}</div></div>`
-    : `<span class="lbadge" style="background:#2a3350">…</span><div><div class="ln">Detecting…</div><div class="ls">Type a few words in any of: ${LANG_ORDER.map(langName).join(', ')}.</div></div>`);
+    : `<span class="lbadge" style="background:#0a2a12">…</span><div><div class="ln">Detecting…</div><div class="ls">Type a few words in any of: ${LANG_ORDER.map(langName).join(', ')}.</div></div>`);
   const totalW = la.segs.reduce((a, sg) => a + sg.words, 0);
   setHtml($('#rpLangTrack'), la.segs.length
     ? la.segs.map((sg) => `<div class="seg" style="flex-grow:${sg.words};background:${LANG_COLOR[sg.lang]}" title="${esc(langName(sg.lang))} · ${sg.words} words · from ${clock(sg.t0)}">${sg.words / Math.max(totalW, 1) > 0.08 ? esc(sg.lang.toUpperCase()) : ''}</div>`).join('')
     : `<div class="empty">Language timeline appears as you type</div>`);
 
   // Authenticity
-  const parts = [['Real words', T.real, 'var(--good)'], ['Layout slips', T.slips, 'var(--warn)'], ['Nonsense', T.gibberish, 'var(--bad)'], ['Short / other', T.short + T.other, '#475069']];
+  const parts = [['Real words', T.real, 'var(--good)'], ['Layout slips', T.slips, 'var(--warn)'], ['Nonsense', T.gibberish, 'var(--bad)'], ['Short / other', T.short + T.other, '#2f5a3a']];
   const tot = parts.reduce((a, p) => a + p[1], 0);
   setHtml($('#rpAuthBar'), tot ? parts.filter((p) => p[1]).map((p) => `<i style="flex-grow:${p[1]};background:${p[2]}" title="${p[0]}: ${p[1]}"></i>`).join('') : '');
   setHtml($('#rpAuthLegend'), parts.map((p) => `<span><i style="background:${p[2]}"></i>${p[0]} <b>${p[1]}</b> <span style="color:var(--text-3)">${pctTxt(p[1], tot)}</span></span>`).join(''));
@@ -2376,7 +2433,7 @@ function drawTimeline() {
   const t1 = nowMs(), span = 5000, t0 = t1 - span;
   const rows = [['Left hand', (c) => LEFT.has(c)], ['Right hand', (c) => RIGHT.has(c)], ['Space', (c) => c === 'Space'], ['Correction', (c) => c === 'Backspace']];
   const top = 6, rh = (h - top - 16) / rows.length, padL = 76;
-  ctx.font = '11px Inter, sans-serif';
+  ctx.font = '11px "Share Tech Mono", monospace';
   rows.forEach(([n], i) => {
     ctx.fillStyle = css('--text-3'); ctx.fillText(n, 4, top + i * rh + rh / 2 + 4);
     ctx.strokeStyle = css('--grid'); ctx.beginPath(); ctx.moveTo(padL, top + (i + 1) * rh); ctx.lineTo(w, top + (i + 1) * rh); ctx.stroke();
@@ -2389,7 +2446,7 @@ function drawTimeline() {
     const a = vis[i - 1], b = vis[i]; if (!a.up || b.down - a.down > PAUSE_MS) continue;
     const ra = rowOf(a.code), rb = rowOf(b.code); if (ra < 0 || rb < 0) continue;
     const roll = b.down < a.up;
-    ctx.strokeStyle = roll ? css('--series-profile') : 'rgba(170,180,210,.35)'; ctx.lineWidth = roll ? 2 : 1;
+    ctx.strokeStyle = roll ? css('--series-profile') : 'rgba(0,255,65,.3)'; ctx.lineWidth = roll ? 2 : 1;
     ctx.beginPath(); ctx.moveTo(X(a.up), top + ra * rh + rh / 2); ctx.lineTo(X(b.down), top + rb * rh + rh / 2); ctx.stroke();
   }
   vis.forEach((k) => {
@@ -2398,11 +2455,11 @@ function drawTimeline() {
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
     if (k.w && k.w.cls === 'gibberish') { g.addColorStop(0, 'rgba(239,91,91,.55)'); g.addColorStop(1, 'rgba(239,91,91,.35)'); } // ignored by the model
     else if (k.w && k.w.cls === 'wrong-layout') { g.addColorStop(0, '#c98500'); g.addColorStop(1, '#f0b429'); }
-    else { g.addColorStop(0, '#3987e5'); g.addColorStop(1, k.up ? '#7fb3f2' : '#22d3ee'); }
+    else { g.addColorStop(0, '#00a32e'); g.addColorStop(1, k.up ? '#00ff41' : '#9dffb5'); }
     ctx.fillStyle = g; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y, Math.max(x1 - x0, 3), hh, 4); else ctx.rect(x0, y, Math.max(x1 - x0, 3), hh); ctx.fill();
-    if (x1 - x0 > 9) { ctx.fillStyle = '#fff'; ctx.font = '600 10px JetBrains Mono, monospace'; ctx.fillText(keyLabel(k.code).slice(0, 2), x0 + 3, y + hh / 2 + 4); }
+    if (x1 - x0 > 9) { ctx.fillStyle = '#000'; ctx.font = '600 10px JetBrains Mono, monospace'; ctx.fillText(keyLabel(k.code).slice(0, 2), x0 + 3, y + hh / 2 + 4); }
   });
-  ctx.fillStyle = css('--text-3'); ctx.font = '10px Inter, sans-serif';
+  ctx.fillStyle = css('--text-3'); ctx.font = '10px "Share Tech Mono", monospace';
   for (let s = 0; s <= 5; s++) ctx.fillText(`-${5 - s}s`, padL + (s / 5) * (w - padL) - (s === 5 ? 18 : 0), h - 3);
 }
 
@@ -2411,7 +2468,7 @@ function drawTrajectory() {
   const sx = w / innerWidth, sy = h / innerHeight; const s = Math.min(sx, sy); const ox = (w - innerWidth * s) / 2, oy = (h - innerHeight * s) / 2;
   ctx.strokeStyle = css('--grid'); ctx.strokeRect(ox, oy, innerWidth * s, innerHeight * s);
   const tr = S.trail; const tNow = nowMs();
-  const ramp = ['#1a4c8c', '#2a6cc0', '#3987e5', '#7fb3f2', '#cfe3ff'];
+  const ramp = ['#006b21', '#00a32e', '#00d63a', '#00ff41', '#c8ffd4'];
   ctx.lineCap = 'round';
   for (let i = 1; i < tr.length; i++) {
     const a = tr[i - 1], b = tr[i]; if (b.t - a.t > 200) continue;
@@ -3116,6 +3173,31 @@ $('#btnAiEnable').addEventListener('click', () => ldInit(true));
 
 if (!TEST_MODE) aiCheck();
 render(true);
+
+/* ---------------- Matrix digital rain (backdrop only) ----------------
+ * ~20 fps, paused while the tab is hidden; off in the embedded test bench and for reduced motion. */
+(() => {
+  if (QS.has('embed') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.id = 'rain'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv);
+  const ctx = cv.getContext('2d'); const glyphs = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ012345789Z:.=*+-<>¦';
+  const fs = 16; let w = 0, h = 0, drops = [];
+  const size = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; drops = Array.from({ length: Math.ceil(w / fs) }, () => Math.random() * -h / fs); };
+  size(); addEventListener('resize', size);
+  let last = 0;
+  const tick = (t) => {
+    requestAnimationFrame(tick);
+    if (document.hidden || t - last < 50) return;
+    last = t;
+    ctx.fillStyle = 'rgba(0, 3, 0, .12)'; ctx.fillRect(0, 0, w, h);
+    ctx.font = fs + "px 'Share Tech Mono', monospace";
+    for (let i = 0; i < drops.length; i++) {
+      ctx.fillStyle = Math.random() < 0.05 ? '#d8ffe0' : '#00ff41';
+      ctx.fillText(glyphs[(Math.random() * glyphs.length) | 0], i * fs, drops[i] * fs);
+      drops[i] = drops[i] * fs > h && Math.random() > 0.975 ? 0 : drops[i] + 1;
+    }
+  };
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
